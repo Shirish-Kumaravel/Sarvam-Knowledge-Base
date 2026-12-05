@@ -72,6 +72,7 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(result["retrieval"]["source_coverage"], 1)
         self.assertEqual(result["retrieval"]["fact_coverage"], 1)
         self.assertEqual(result["retrieval"]["retrieval_elapsed_seconds"], 0.02)
+        self.assertEqual(result["input_tokens"], 999)
         self.assertNotIn("all_labelled_facts_retrieved", result["retrieval"])
         self.assertNotIn("synthesis", result)
 
@@ -206,6 +207,7 @@ class ScoringTests(unittest.TestCase):
                 saved.update(answer=raw, status=status)
                 result = self.score(saved)
                 self.assertEqual(result["status"], "invalid_response")
+                self.assertEqual(result["input_tokens"], 999)
                 self.assertFalse(result["answer_correct"])
                 self.assertEqual(result["retrieval"]["source_coverage"], .5)
                 self.assertEqual(result["inputs"]["agent_response"]["answer"], raw)
@@ -217,6 +219,7 @@ class ScoringTests(unittest.TestCase):
         self.judge.side_effect = scoring.JudgeError("invalid_json", {"raw_response": "broken judge JSON"})
         result = self.score(response([self.passage(0)]))
         self.assertEqual(result["status"], "judge_error")
+        self.assertEqual(result["input_tokens"], 999)
         self.assertIsNone(result["answer_correct"])
         self.assertEqual(result["citation_integrity"]["rate"], 1)
         self.assertEqual(result["retrieval"]["fact_coverage"], .5)
@@ -270,6 +273,54 @@ class ScoringTests(unittest.TestCase):
         self.assertIsNone(partial["answer_accuracy"])
         self.assertEqual(partial["ungraded_question_count"], 1)
         self.assertIsNone(scoring.summarize_scores([], [])['overall']['answer_accuracy'])
+
+    def test_input_tokens_keep_unknown_and_zero_distinct_and_exclude_judge_usage(self):
+        """Only the answering provider's reported count belongs in this measurement."""
+        self.judge.return_value = {**judgement(), "input_tokens": 1000000}
+        measured = self.score(response([self.passage(0)]))
+        self.assertEqual(measured["input_tokens"], 999)
+        zero = response([], answer=None)
+        zero["stats"]["input_tokens"] = 0
+        self.assertEqual(self.score(zero)["input_tokens"], 0)
+        for explicit in (False, True):
+            saved = response([], answer=None)
+            if explicit:
+                saved["stats"]["input_tokens"] = None
+            else:
+                saved["stats"].pop("input_tokens")
+            self.assertIsNone(self.score(saved)["input_tokens"])
+
+    def test_invalid_input_token_counts_fail_before_any_judge_request(self):
+        """Broken usage instrumentation must not fabricate consumption or spend on grading."""
+        for value in (True, False, -1, 1.5, float("nan"), float("inf"), "123", {}):
+            with self.subTest(value=value):
+                saved = response([self.passage(0)])
+                saved["stats"]["input_tokens"] = value
+                with self.assertRaisesRegex(ValueError, "input tokens"):
+                    self.score(saved)
+        self.judge.assert_not_called()
+
+    def test_input_token_summary_uses_measured_questions_including_partial_and_old_runs(self):
+        """Unknown, historical and pending records never dilute an actual usage average."""
+        references = [reference(query=f"Question {i}", null=i == 2) for i in range(6)]
+        scores = []
+        for expected, value in zip(references, (0, 300, 900, None, None)):
+            saved = response([], answer=None)
+            saved["stats"]["input_tokens"] = value
+            scores.append(self.score(saved, expected))
+        # Historical scores remain readable without modifying their files.
+        scores[-1].pop("input_tokens")
+        summary = scoring.summarize_scores(scores, references)
+        self.assertEqual(summary["overall"]["input_tokens"],
+                         {"measured_question_count": 3, "mean": 400})
+        self.assertEqual(summary["by_question_type"]["inference_query"]["input_tokens"],
+                         {"measured_question_count": 2, "mean": 150})
+        self.assertEqual(summary["by_question_type"]["null_query"]["input_tokens"],
+                         {"measured_question_count": 1, "mean": 900})
+        self.assertEqual(scoring.summarize_scores([], references)["overall"]["input_tokens"],
+                         {"measured_question_count": 0, "mean": None})
+        self.assertIsNone(summary["overall"]["answer_accuracy"])
+        self.judge.assert_not_called()
 
 
 if __name__ == "__main__":

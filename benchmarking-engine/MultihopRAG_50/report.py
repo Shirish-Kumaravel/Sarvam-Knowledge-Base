@@ -1,4 +1,4 @@
-"""Render the five saved scoring measurements as a readable Markdown report.
+"""Render saved scoring measurements and answering input-token usage as Markdown.
 
 Overall statistics come first. Every question then shows the scorer's inputs
 before its results. This module never scores evidence or calls an LLM; it only
@@ -88,6 +88,11 @@ def _milliseconds(value) -> str:
     return f"{value * 1000:,.1f} ms" if _number(value) else "N/A"
 
 
+def _average_tokens(value) -> str:
+    """Display a saved token average without inventing missing historical usage."""
+    return f"{value:,.1f}" if _number(value) and value >= 0 else "N/A"
+
+
 def _decision(value) -> str:
     """Leave an unknown answer judgement visibly ungraded."""
     return "Correct" if value is True else "Incorrect" if value is False else "Not graded"
@@ -153,12 +158,15 @@ def _questions(info: dict, references: list[dict], responses: list[dict], scores
 
 
 def _overview(overall: dict) -> list[str]:
-    """Render exactly the five agreed metrics from their saved summary values."""
+    """Render the five agreed metrics and input usage from saved summary values."""
     retrieval = _mapping(overall.get("retrieval"))
     integrity = _mapping(overall.get("citation_integrity"))
+    usage = _mapping(overall.get("input_tokens"))
     return _table(("Metric", "Result", "Included measurements"), [
         ("Retrieval time", _milliseconds(retrieval.get("mean_retrieval_elapsed_seconds")),
          _count(retrieval.get("timed_question_count")) + " questions; excludes initial preparation and model calls"),
+        ("Average input tokens", _average_tokens(usage.get("mean")),
+         _count(usage.get("measured_question_count")) + " answering calls; excludes judge calls"),
         ("Source coverage", _percent(retrieval.get("source_coverage")),
          "Mean per question; " + _count(retrieval.get("evidence_question_count")) + " answerable questions measured"),
         ("Fact coverage", _percent(retrieval.get("fact_coverage")),
@@ -171,11 +179,12 @@ def _overview(overall: dict) -> list[str]:
 
 
 def _scoring(score: dict) -> list[str]:
-    """Display only the five stored metrics, counts and status."""
+    """Display the stored metrics, answering input tokens, counts and status."""
     retrieval = _mapping(score.get("retrieval"))
     integrity = _mapping(score.get("citation_integrity"))
     return [*_table(("Metric", "Result", "Count"), [
         ("Retrieval time", _milliseconds(retrieval.get("retrieval_elapsed_seconds")), "—"),
+        ("Input tokens", _count(score.get("input_tokens")), "—"),
         ("Source coverage", _percent(retrieval.get("source_coverage")),
          _ratio(retrieval, "retrieved_expected_source_count", "expected_source_count")),
         ("Fact coverage", _percent(retrieval.get("fact_coverage")),
@@ -204,7 +213,7 @@ def _readable_agent_response(agent):
 
 
 def _question_results(rows: list[dict]) -> list[str]:
-    """List the saved five metrics for each scheduled question in report order."""
+    """List the saved metrics and input usage for each question in report order."""
     values = []
     for row in rows:
         score = row["score"]
@@ -212,11 +221,12 @@ def _question_results(rows: list[dict]) -> list[str]:
         integrity = _mapping(score.get("citation_integrity"))
         values.append((f"Question {row['index']}",
                        _milliseconds(retrieval.get("retrieval_elapsed_seconds")),
+                       _count(score.get("input_tokens")),
                        _percent(retrieval.get("source_coverage")),
                        _percent(retrieval.get("fact_coverage")),
                        _percent(integrity.get("rate")),
                        _decision(score.get("answer_correct"))))
-    return _table(("Question", "Retrieval time", "Source coverage", "Fact coverage",
+    return _table(("Question", "Retrieval time", "Input tokens", "Source coverage", "Fact coverage",
                    "Citation integrity", "Answer correctness"), values)
 
 
@@ -245,7 +255,7 @@ def _question_detail(row: dict) -> list[str]:
 
 
 def write_report(run_dir: Path, references: list[dict]) -> Path:
-    """Write only report.md from saved inputs and the five saved scoring measurements."""
+    """Write only report.md from saved inputs, scoring measurements, and usage."""
     run_dir = Path(run_dir)
     info = _read(run_dir / "run.json")
     _verify_reference_snapshot(info, references)

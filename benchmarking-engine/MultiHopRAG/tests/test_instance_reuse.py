@@ -83,7 +83,7 @@ class InstanceReuseTests(unittest.TestCase):
         instance = self.stored_instance(list(reversed(self.documents)))
         instance.prepare_search()
         source = instance.path / "source.sqlite3"
-        index = instance.path / "retrieval" / "bm25" / "index.sqlite3"
+        index = instance.path / "retrieval" / "bm25_capped_128" / "index.sqlite3"
         source_before = source.read_bytes()
         index_before = (index.read_bytes(), index.stat().st_mtime_ns)
         with patch.object(runner, "create_instance") as create, \

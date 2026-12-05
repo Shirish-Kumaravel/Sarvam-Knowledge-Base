@@ -22,6 +22,9 @@ The existing instance must contain exactly this benchmark's source documents, in
 
 Both paths prepare or reuse the selected search index, ask all 50 questions, then score the saved responses. Every invocation saves a separate run under `data/benchmark_runs/MultihopRAG_50-<run-id>/`.
 
+The active retrieval method is chosen by the import in `agent/answering/workflow.py`.
+It currently selects [128-word capped BM25](../../agent/answering/retrieval/bm25_capped_128/README.md): up to 16 passages, at most six per article, and 32-word overlap. The original [top-eight baseline](../../agent/answering/retrieval/bm25/README.md) and the [256-word capped variant](../../agent/answering/retrieval/bm25_capped/README.md) remain separate methods. Changing selection methods does not require ingesting sources again.
+
 ## Python API
 
 From the project root, load this benchmark's runner:
@@ -39,7 +42,7 @@ The earlier 74% BM25 result predates the question/evidence repairs and the simpl
 
 ## Scoring
 
-The scorecard has five measurements:
+The scorecard has the five existing measurements plus answering input-token usage:
 
 | Measurement | Per-question calculation | Evaluated by |
 | --- | --- | --- |
@@ -48,12 +51,13 @@ The scorecard has five measurements:
 | Fact coverage | Labelled source/fact pairs found in verified passages / labelled pairs expected | Code |
 | Citation integrity | Valid, used citation mappings / total citation targets | Code |
 | Answer correctness | Correct or incorrect compared with the reference answer | Correctness judge, except deterministic abstentions |
+| Input tokens | Provider-reported tokens in the entire answering request | Code; whole-run mean over questions with recorded usage |
 
 Source and fact coverage are N/A for null questions. Citation integrity is N/A for an abstention with no citations; a substantive answer without citations fails integrity. The overall citation percentage averages applicable per-question percentages instead of pooling all citations. Correctness includes all scheduled questions; an incomplete judgement leaves overall accuracy unavailable.
 
 Coverage uses exact labelled wording after whitespace normalization, from the correct source. Overlapping or adjacent verified spans can jointly contain a fact. Alternative wording is not automatically credited by this deterministic measurement.
 
-Citation integrity checks markers, mappings, original source metadata and exact passage locations. It does not judge whether the cited text proves the answer. There are no claim-support or synthesis scores. Only retrieval time is an efficiency metric; token counts and other timings stay in raw agent records.
+Citation integrity checks markers, mappings, original source metadata and exact passage locations. It does not judge whether the cited text proves the answer. There are no claim-support or synthesis scores. Efficiency measurements are retrieval time and answering input tokens. Input tokens include instructions, the question, passages, metadata and formatting; correctness-judge tokens are excluded. Missing usage is N/A, never zero. Average input-token usage includes null questions and abstentions when their usage is recorded.
 
 ## Reports and saved inputs
 
@@ -63,7 +67,7 @@ Citation integrity checks markers, mappings, original source metadata and exact 
 - **Benchmark solution** — collapsible, saved reference data
 - **Retrieved info** — collapsible, saved passages, metadata and retrieval time
 - **Agent response** — collapsible, saved response data
-- **Scoring** — visible table of the five metrics and counts
+- **Scoring** — visible table of the five existing metrics, input tokens and counts
 
 The three collapsible blocks display saved data without narrative summaries. Nested JSON in the agent response is expanded for readability; saved responses remain unchanged. Full raw scoring records remain in `scores.jsonl`. The source corpus is shared and pinned once per run. Rendering makes no model calls.
 

@@ -160,7 +160,7 @@ class MultiHopRunTests(unittest.TestCase):
         self.assertEqual(json.loads((run_dir / "run.json").read_text()), info)
         preparation = json.loads((run_dir / "preparation.json").read_text())
         self.assertEqual(preparation, info["retrieval"])
-        self.assertEqual(preparation["method"], "bm25")
+        self.assertEqual(preparation["method"], "bm25_capped_128")
         self.assertEqual((preparation["document_count"], preparation["passage_count"]), (2, 2))
         ingestion = json.loads((run_dir / "ingestion.json").read_text())
         self.assertEqual((ingestion["added"], ingestion["reingested"]), (2, 0))
@@ -199,7 +199,7 @@ class MultiHopRunTests(unittest.TestCase):
 
     def test_real_bm25_passages_reach_the_model_without_reference_labels(self):
         """The benchmark calls the agent preparation API and receives verifiable source ranges."""
-        from agent.answering.retrieval.bm25 import SETTINGS
+        from agent.answering.retrieval.bm25_capped_128 import SETTINGS
         documents, _, _ = dataset.load_dataset(self.data_dir)
         question = {"question_index": 1, "question": "Which article says exact text stays here?"}
         reference = {**self.raw_questions[0], "query": question["question"]}
@@ -210,7 +210,7 @@ class MultiHopRunTests(unittest.TestCase):
                 patch("llm_provider.call_llm", return_value=model_reply()) as provider:
             info = self.run_fixture()
         preparation = info["retrieval"]
-        self.assertEqual(preparation["method"], "bm25")
+        self.assertEqual(preparation["method"], "bm25_capped_128")
         self.assertEqual(preparation["settings"], SETTINGS)
         self.assertGreaterEqual(preparation["preparation_elapsed_seconds"], 0)
         self.assertEqual(json.loads((Path(info["run_dir"]) / "preparation.json").read_text()), preparation)

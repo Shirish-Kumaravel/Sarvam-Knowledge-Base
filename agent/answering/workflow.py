@@ -12,7 +12,7 @@ from .context import build_context
 from .prompts import build_messages
 # Swap this import to choose the method. Preparation stays separate from a
 # question's retrieval timer; answering only consumes {text, metadata} passages.
-from .retrieval.bm25 import prepare, retrieve
+from .retrieval.bm25_capped_128 import prepare, retrieve
 
 
 def prepare_search(instance_path: Path) -> dict:

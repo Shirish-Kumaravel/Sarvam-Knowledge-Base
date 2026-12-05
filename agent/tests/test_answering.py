@@ -91,7 +91,7 @@ class AnsweringTests(unittest.TestCase):
         self.agent.ingest([{"body": "Robotics researchers developed a lunar rover.",
                             "metadata": {"url": "https://example.test/rover"}}])
         result = self.agent.prepare_search()
-        self.assertEqual(result["method"], "bm25")
+        self.assertEqual(result["method"], "bm25_capped_128")
         self.assertEqual((result["document_count"], result["passage_count"]), (1, 1))
         self.assertFalse(result["reused"])
         self.assertEqual(result["corpus_fingerprint"], self.agent.corpus_fingerprint)

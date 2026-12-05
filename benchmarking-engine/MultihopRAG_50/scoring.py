@@ -162,6 +162,14 @@ def score_response(query: str, agent_response: dict, reference: dict, documents:
     """Measure retrieval and citations in code, then assess answer meaning if needed."""
     if query != reference.get("query"):
         raise ValueError("The question does not match its reference record")
+    # Provider usage describes the entire answering request, not just passage
+    # text. Keep unknown usage as None and never add the judge's token usage.
+    stats = agent_response.get("stats", {})
+    if not isinstance(stats, dict):
+        raise ValueError("Agent response stats must be an object")
+    input_tokens = stats.get("input_tokens")
+    if input_tokens is not None and (type(input_tokens) is not int or input_tokens < 0):
+        raise ValueError("Answering input tokens must be a nonnegative integer or absent")
     retrieval = _retrieval_metrics(agent_response, reference, documents)
     passages = _passages(agent_response)
     # Keep the exact inputs consumed by scoring with every question. The full
@@ -169,6 +177,7 @@ def score_response(query: str, agent_response: dict, reference: dict, documents:
     score = {
         "question_type": reference["question_type"],
         "status": "completed", "response_format_valid": False, "abstained": None,
+        "input_tokens": input_tokens,
         "inputs": {"question": query,
                    "agent_response": {"status": agent_response.get("status"),
                                       "answer": agent_response.get("answer")},
@@ -226,13 +235,16 @@ def _mean(values) -> float | None:
 
 
 def _summarize_group(scores: list[dict], references: list[dict]) -> dict:
-    """Summarize the five metrics with explicit denominators and failure counts."""
+    """Summarize quality, retrieval time and answering usage with explicit denominators."""
     count = len(references)
     graded = sum(type(score["answer_correct"]) is bool for score in scores)
     correct = sum(score["answer_correct"] is True for score in scores)
     null_count = sum(reference["question_type"] == "null_query" for reference in references)
     retrieval = [score["retrieval"] for score in scores]
     citations = [score["citation_integrity"]["rate"] for score in scores]
+    # Older score records have no usage field. Exclude them from the measured
+    # denominator instead of treating their unknown consumption as zero.
+    input_tokens = [score.get("input_tokens") for score in scores]
     return {
         "question_count": count, "questions_scored": len(scores),
         "ungraded_question_count": count - graded, "correct_answer_count": correct,
@@ -240,6 +252,8 @@ def _summarize_group(scores: list[dict], references: list[dict]) -> dict:
         "invalid_response_count": sum(score["status"] == "invalid_response" for score in scores),
         "judge_error_count": sum(score["status"] == "judge_error" for score in scores),
         "null_question_count": null_count, "answerable_question_count": count - null_count,
+        "input_tokens": {"measured_question_count": sum(value is not None for value in input_tokens),
+                         "mean": _mean(input_tokens)},
         "retrieval": {
             "evidence_question_count": sum(item["fact_coverage"] is not None for item in retrieval),
             "source_coverage": _mean(item["source_coverage"] for item in retrieval),

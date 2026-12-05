@@ -164,7 +164,7 @@ class MultihopRAG50Tests(unittest.TestCase):
 
     def test_bm25_preparation_and_exact_source_passages_are_recorded(self):
         """Run a real two-source search while keeping grading labels outside the agent."""
-        from agent.answering.retrieval.bm25 import SETTINGS
+        from agent.answering.retrieval.bm25_capped_128 import SETTINGS
         documents = [
             {"body": "Cedar Observatory measured the asteroid on Monday.",
              "metadata": {"url": "https://example.invalid/cedar", "title": "Cedar record"}},
@@ -197,7 +197,7 @@ class MultihopRAG50Tests(unittest.TestCase):
             run_dir = Path(info["run_dir"])
             preparation = json.loads((run_dir / "preparation.json").read_text())
             self.assertEqual(preparation, info["retrieval"])
-            self.assertEqual(preparation["method"], "bm25")
+            self.assertEqual(preparation["method"], "bm25_capped_128")
             self.assertEqual(preparation["settings"], SETTINGS)
             self.assertEqual((preparation["document_count"], preparation["passage_count"]), (2, 2))
             self.assertGreaterEqual(preparation["preparation_elapsed_seconds"], 0)

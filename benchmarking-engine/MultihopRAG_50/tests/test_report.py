@@ -1,4 +1,4 @@
-"""Check the five-metric report layout and preserve its complete scorer inputs."""
+"""Check the scoring/usage report layout and preserve complete scorer inputs."""
 
 from copy import deepcopy
 import hashlib
@@ -34,6 +34,7 @@ def saved_question(index: int, expected: dict) -> tuple[dict, dict]:
         "stats": {"retrieval_elapsed_seconds": .012, "input_tokens": 1111, "output_tokens": 2222}}}
     score = {"question_index": index, "question": expected["query"], "question_type": expected["question_type"],
              "status": "completed", "response_format_valid": True, "abstained": False,
+             "input_tokens": 1111,
              "inputs": {"question": expected["query"], "reference": deepcopy(expected),
                         "agent_response": {"status": "completed", "answer": raw},
                         "retrieval": {"passages": [passage], "elapsed_seconds": .012}},
@@ -58,6 +59,7 @@ def summary() -> dict:
     group = {"question_count": 2, "questions_scored": 2, "ungraded_question_count": 0,
              "correct_answer_count": 2, "answer_accuracy": 1., "invalid_response_count": 0, "judge_error_count": 0,
              "null_question_count": 0, "answerable_question_count": 2,
+             "input_tokens": {"measured_question_count": 2, "mean": 1234.5},
              "retrieval": {"evidence_question_count": 2, "source_coverage": .375, "fact_coverage": .625,
                            "timed_question_count": 2, "mean_retrieval_elapsed_seconds": .01},
              "citation_integrity": {"assessed_question_count": 2, "rate": .75}}
@@ -65,7 +67,7 @@ def summary() -> dict:
 
 
 class ReportTests(unittest.TestCase):
-    """Keep inputs before results, five measures separate, and historical evidence intact."""
+    """Keep inputs before results, usage explicit, and historical evidence intact."""
 
     def setUp(self):
         """Create reversed scheduled indices so question pairing cannot rely on row position."""
@@ -117,9 +119,9 @@ class ReportTests(unittest.TestCase):
         """Each question has exactly the layout the user requested."""
         text = self.render()
         top = text.split("## Whole-run statistics", 1)[1].split("### Question-wise results", 1)[0]
-        for name in ("Retrieval time", "Source coverage", "Fact coverage", "Citation integrity", "Answer accuracy"):
+        for name in ("Retrieval time", "Average input tokens", "Source coverage", "Fact coverage", "Citation integrity", "Answer accuracy"):
             self.assertIn("| " + name + " |", top)
-        self.assertEqual(sum(line.startswith("| ") for line in top.splitlines()), 7)
+        self.assertEqual(sum(line.startswith("| ") for line in top.splitlines()), 8)
         self.assertLess(text.index("## Whole-run statistics"), text.index("## Question 2"))
         for section, score in zip(self.sections(text), self.scores):
             order = ["### Query", "<summary>Benchmark solution</summary>",
@@ -136,7 +138,7 @@ class ReportTests(unittest.TestCase):
                              json.loads(score["inputs"]["agent_response"]["answer"]))
             self.assertIn(score["inputs"]["question"], section)
             results = section.split("### Scoring", 1)[1]
-            self.assertEqual(sum(line.startswith("| ") for line in results.splitlines()), 7)
+            self.assertEqual(sum(line.startswith("| ") for line in results.splitlines()), 8)
             for absent in ("Expected answer:", "Agent answer:", "Scoring details", "Labelled-source checks",
                            "Labelled-fact checks", "Reference source metadata", "Meaning matches the reference.",
                            "Exact correctness request"):
@@ -181,13 +183,13 @@ class ReportTests(unittest.TestCase):
         overview, remaining = text.split("### Question-wise results", 1)
         table = remaining.split("<details>", 1)[0]
         rows = [line for line in table.splitlines() if line.startswith("| ")]
-        self.assertEqual(rows[0], "| Question | Retrieval time | Source coverage | Fact coverage | Citation integrity | Answer correctness |")
+        self.assertEqual(rows[0], "| Question | Retrieval time | Input tokens | Source coverage | Fact coverage | Citation integrity | Answer correctness |")
         self.assertEqual(len(rows), 4)
         cells = [[cell.strip() for cell in row.split("|")[1:-1]] for row in rows[2:]]
         self.assertRegex(cells[0][0], r"2")
         self.assertRegex(cells[1][0], r"1")
-        self.assertEqual(cells[0][1:], ["12.0 ms", "50.0%", "50.0%", "100.0%", "Correct"])
-        self.assertEqual(cells[1][1:], ["25.0 ms", "25.0%", "0.0%", "50.0%", "Incorrect"])
+        self.assertEqual(cells[0][1:], ["12.0 ms", "1111", "50.0%", "50.0%", "100.0%", "Correct"])
+        self.assertEqual(cells[1][1:], ["25.0 ms", "1111", "25.0%", "0.0%", "50.0%", "Incorrect"])
         self.assertIn("37.5%", overview)
         self.assertIn("62.5%", overview)
         self.assertIn("75.0%", overview)
@@ -230,13 +232,43 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(self.blocks(self.sections(text)[0])["Agent response"]["answer"],
                          json.loads(self.scores[0]["inputs"]["agent_response"]["answer"]))
 
-    def test_saved_means_are_not_recomputed_and_unrelated_agent_stats_stay_out(self):
-        """Layout changes leave the five metrics and their denominators unchanged."""
+    def test_saved_means_are_not_recomputed_and_only_answer_input_usage_is_shown(self):
+        """Display saved means without importing output tokens or judge usage."""
         text = self.render()
         for value in ("37.5%", "62.5%", "75.0%", "2 applicable responses", "2 / 2 correct"):
             self.assertIn(value, text)
-        self.assertNotIn("input tokens", text.lower())
+        self.assertIn("| Average input tokens | 1,234.5 | 2 answering calls; excludes judge calls |", text)
+        self.assertIn("| Input tokens | 1111 |", text)
+        self.assertNotIn("2222", text)
+
+    def test_missing_historical_usage_is_unknown_and_not_inferred_from_responses(self):
+        """Old scores stay N/A even when another saved response includes token usage."""
+        scores = deepcopy(self.scores)
+        for score in scores:
+            score.pop("input_tokens")
+        saved = summary()
+        saved["overall"].pop("input_tokens")
+        self.write("scores.jsonl", scores, lines=True)
+        self.write("summary.json", saved)
+        text = self.render()
+        self.assertIn("| Average input tokens | N/A | N/A answering calls; excludes judge calls |", text)
+        for section in self.sections(text):
+            self.assertIn("| Input tokens | N/A |", section)
         self.assertNotIn("1111", text)
+
+    def test_zero_input_tokens_remain_a_measured_value(self):
+        """A provider-reported zero must not be hidden as missing usage."""
+        scores = deepcopy(self.scores)
+        for score in scores:
+            score["input_tokens"] = 0
+        saved = summary()
+        saved["overall"]["input_tokens"] = {"measured_question_count": 2, "mean": 0}
+        self.write("scores.jsonl", scores, lines=True)
+        self.write("summary.json", saved)
+        text = self.render()
+        self.assertIn("| Average input tokens | 0.0 | 2 answering calls; excludes judge calls |", text)
+        for section in self.sections(text):
+            self.assertIn("| Input tokens | 0 |", section)
 
     def test_partial_run_keeps_unknown_scores_and_pairs_pending_reference_by_index(self):
         """Pending inputs remain raw and get the correct reference, even in reversed order."""
@@ -258,7 +290,7 @@ class ReportTests(unittest.TestCase):
         question_table = text.split("### Question-wise results", 1)[1].split("<details>", 1)[0]
         rows = [line for line in question_table.splitlines() if line.startswith("| ")][2:]
         pending = [cell.strip() for cell in rows[1].split("|")[1:-1]]
-        self.assertEqual(pending[1:], ["N/A", "N/A", "N/A", "N/A", "Not graded"])
+        self.assertEqual(pending[1:], ["N/A", "N/A", "N/A", "N/A", "N/A", "Not graded"])
         self.assertEqual(self.blocks(second)["Agent response"]["answer"],
                          json.loads(scores[0]["inputs"]["agent_response"]["answer"]))
         self.assertEqual(self.blocks(first)["Benchmark solution"], self.references[0])
