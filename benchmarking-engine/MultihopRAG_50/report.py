@@ -164,7 +164,7 @@ def _overview(overall: dict) -> list[str]:
     usage = _mapping(overall.get("input_tokens"))
     return _table(("Metric", "Result", "Included measurements"), [
         ("Retrieval time", _milliseconds(retrieval.get("mean_retrieval_elapsed_seconds")),
-         _count(retrieval.get("timed_question_count")) + " questions; excludes initial preparation and model calls"),
+         _count(retrieval.get("timed_question_count")) + " questions; excludes initial preparation, answering and judging"),
         ("Average input tokens", _average_tokens(usage.get("mean")),
          _count(usage.get("measured_question_count")) + " answering calls; excludes judge calls"),
         ("Source coverage", _percent(retrieval.get("source_coverage")),

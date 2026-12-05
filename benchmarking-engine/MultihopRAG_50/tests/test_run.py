@@ -19,6 +19,7 @@ from types import ModuleType
 import unittest
 from unittest.mock import patch
 
+from agent.answering.retrieval import bm25_capped_128
 from llm_provider import LLMResponse
 
 dataset = importlib.import_module("benchmarking-engine.MultihopRAG_50.dataset")
@@ -32,6 +33,13 @@ QUESTIONS_SHA256 = "0927b4b2add24435ecc46bad63bca59dc5c4ecba51680c9ac19ed7e25887
 
 class MultihopRAG50Tests(unittest.TestCase):
     """Protect native question records, agreed coverage, and independent execution."""
+
+    def setUp(self):
+        """Keep existing BM25 integration checks independent of the live method."""
+        for name in ("prepare", "retrieve"):
+            selected = patch(f"agent.answering.workflow.{name}", getattr(bm25_capped_128, name))
+            selected.start()
+            self.addCleanup(selected.stop)
 
     def test_entrypoint_uses_its_own_runner_and_local_data(self):
         """The small command invokes its own runner with no selection manifest or options."""

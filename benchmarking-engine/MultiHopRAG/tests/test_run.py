@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import patch
 
 from llm_provider import LLMResponse
-from agent.answering.retrieval import make_passage
+from agent.answering.retrieval import bm25_capped_128, make_passage
 
 # The directory name is a user-facing project name, not a Python identifier.
 # importlib loads its namespace package without adding package boilerplate.
@@ -53,6 +53,12 @@ class MultiHopRunTests(unittest.TestCase):
 
     def setUp(self):
         """Create isolated data/run/instance folders for each functional test."""
+        # These existing integration fixtures deliberately exercise BM25.
+        # Changing the live workflow method must not load a dense model here.
+        for name in ("prepare", "retrieve"):
+            selected = patch(f"agent.answering.workflow.{name}", getattr(bm25_capped_128, name))
+            selected.start()
+            self.addCleanup(selected.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)

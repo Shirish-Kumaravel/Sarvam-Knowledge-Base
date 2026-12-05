@@ -23,6 +23,11 @@ class CliTests(unittest.TestCase):
 
     def setUp(self):
         """Redirect the CLI's default instance root into an isolated temporary folder."""
+        # CLI behavior does not depend on search ranking. Explicitly supply no
+        # passages so switching the live retriever never loads an encoder here.
+        retrieval = patch("agent.answering.workflow.retrieve", return_value=[])
+        retrieval.start()
+        self.addCleanup(retrieval.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)

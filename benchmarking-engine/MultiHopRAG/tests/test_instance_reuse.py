@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import patch
 
 from agent import KnowledgeAgent, create_instance
+from agent.answering.retrieval import bm25_capped_128
 from llm_provider import LLMResponse
 
 
@@ -27,6 +28,12 @@ class InstanceReuseTests(unittest.TestCase):
 
     def setUp(self):
         """Use two source records and one unanswerable question in isolated folders."""
+        # Reuse assertions below inspect the BM25 index specifically. Keep the
+        # fixture explicit when the live workflow selects a different method.
+        for name in ("prepare", "retrieve"):
+            selected = patch(f"agent.answering.workflow.{name}", getattr(bm25_capped_128, name))
+            selected.start()
+            self.addCleanup(selected.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)

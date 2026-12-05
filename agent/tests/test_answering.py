@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 
 from agent import create_instance, open_instance
-from agent.answering.retrieval import make_passage
+from agent.answering.retrieval import bm25_capped_128, make_passage
 from llm_provider import LLMError, LLMResponse
 
 
@@ -34,6 +34,13 @@ class AnsweringTests(unittest.TestCase):
 
     def setUp(self):
         """Create a temporary instance and mock the existing shared provider boundary."""
+        # Keep these lightweight API/storage checks independent of whichever
+        # retriever is selected for live experiments. Dedicated dense tests
+        # verify its encoder and ranking without loading a real model here.
+        for name in ("prepare", "retrieve"):
+            selected = patch(f"agent.answering.workflow.{name}", getattr(bm25_capped_128, name))
+            selected.start()
+            self.addCleanup(selected.stop)
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
