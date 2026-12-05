@@ -3,8 +3,8 @@
 These tests use the public instance API and replace the common LLM call.
 They inspect the messages actually sent to that boundary, the returned usage
 statistics, and the durable query records. Previous queries remain inspectable
-in logs but never become context for a later question. The blank retriever
-supplies an empty list; a simulated retriever checks nonempty passage flow.
+in logs but never become context for a later question. Empty instances supply
+no evidence; simulated retrieval isolates the context and timing contract.
 """
 
 import json
@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import patch
 
 from agent import create_instance, open_instance
+from agent.answering.retrieval import make_passage
 from llm_provider import LLMError, LLMResponse
 
 
@@ -84,6 +85,25 @@ class AnsweringTests(unittest.TestCase):
         events = [json.loads(line) for line in (self.agent.path / "logs/events.jsonl").read_text().splitlines()]
         self.assertTrue(any(event["event"] == "query" and event["query_id"] == result["query_id"]
                             for event in events))
+
+    def test_explicit_preparation_records_settings_without_calling_model(self):
+        """Prepare source representations separately from ingestion and question timing."""
+        self.agent.ingest([{"body": "Robotics researchers developed a lunar rover.",
+                            "metadata": {"url": "https://example.test/rover"}}])
+        result = self.agent.prepare_search()
+        self.assertEqual(result["method"], "bm25")
+        self.assertEqual((result["document_count"], result["passage_count"]), (1, 1))
+        self.assertFalse(result["reused"])
+        self.assertEqual(result["corpus_fingerprint"], self.agent.corpus_fingerprint)
+        self.provider.assert_not_called()
+        again = self.agent.prepare_search()
+        self.assertTrue(again["reused"])
+        events = [json.loads(line) for line in (self.agent.path / "logs/events.jsonl").read_text().splitlines()]
+        self.assertEqual(events[-1]["event"], "prepare_search")
+        self.assertEqual(events[-1]["settings"], result["settings"])
+        self.agent.close()
+        with self.assertRaises(RuntimeError):
+            self.agent.prepare_search()
 
     def test_next_question_excludes_previous_query_and_preserves_its_record(self):
         """An existing query log is retained without becoming the next request's context."""
@@ -163,11 +183,13 @@ class AnsweringTests(unittest.TestCase):
 
     def test_retrieved_passages_reach_model_context_and_logs_for_only_the_current_question(self):
         """Route the instance path to retrieval and preserve returned text and metadata."""
-        first_passages = [{"text": "The first article reports a launch.",
-                           "metadata": {"title": "Launch", "url": "https://example.com/first"}}]
-        second_passages = [{"text": "The second article reports a delay.\nA revised date is pending.",
-                            "metadata": {"title": "Update", "url": "https://example.com/second",
-                                         "published_at": "2023-11-27T08:45:59+00:00", "author": None}}]
+        first_body = "The first article reports a launch."
+        second_body = "The second article reports a delay.\nA revised date is pending."
+        first_passages = [make_passage(first_body,
+                          {"title": "Launch", "url": "https://example.com/first"}, 0, len(first_body))]
+        second_passages = [make_passage(second_body,
+                           {"title": "Update", "url": "https://example.com/second",
+                            "published_at": "2023-11-27T08:45:59+00:00", "author": None}, 0, len(second_body))]
         with patch("agent.answering.workflow.retrieve",
                    side_effect=[first_passages, second_passages]) as retrieve:
             first = self.agent.ask("What launched?")
@@ -194,8 +216,8 @@ class AnsweringTests(unittest.TestCase):
     def test_retrieval_time_excludes_model_time_and_is_saved_with_passage_context(self):
         """Time only retrieval while retaining its passages and durable query statistics."""
         now = 10.0
-        passages = [{"text": "The launch happened on Tuesday.",
-                     "metadata": {"url": "https://example.com/launch"}}]
+        body = "The launch happened on Tuesday."
+        passages = [make_passage(body, {"url": "https://example.com/launch"}, 0, len(body))]
 
         def retrieve_passages(question, instance_path):
             """Advance the fake monotonic clock for retrieval without sleeping."""
@@ -235,7 +257,8 @@ class AnsweringTests(unittest.TestCase):
         secret = "DOCUMENT-CONTENT-NOT-AVAILABLE-TO-CHAT"
         url = "https://unavailable.invalid/secret-source"
         self.agent.ingest([{"body": secret, "metadata": {"url": url}}])
-        with patch("agent.instances.storage.read_summary", side_effect=AssertionError("Answering read source storage")):
+        with patch("agent.answering.workflow.retrieve", return_value=[]), \
+                patch("agent.instances.storage.read_summary", side_effect=AssertionError("Answering read source storage")):
             self.agent.ask("Please answer an ordinary question.")
         messages_text = json.dumps(self.provider.call_args.args[0])
         self.assertNotIn(secret, messages_text)

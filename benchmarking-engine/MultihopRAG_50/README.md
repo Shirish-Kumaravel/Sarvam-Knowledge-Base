@@ -1,30 +1,8 @@
 # MultihopRAG_50
 
-**609 articles and the same 50 selected questions, stored in the original dataset format.** This benchmark has its own data, loader, and runner. It does not read or import another benchmark folder.
+**50 selected questions over all 609 articles.** The existing benchmark was corrected in place: one directory, one active question file and the same command. Original article content and native question shape are retained; some question wording and evidence targets have local corrections.
 
-## Files
-
-```text
-MultihopRAG_50/
-├── dataset.py              Read and verify this folder's data; adapt agent inputs
-├── run.py                  Create → ingest → ask → score → save results
-├── scoring.py              Calculate retrieval metrics and aggregate scores
-├── judge.py                Prompt the judge for answer and citation quality
-├── report.py               Turn saved results into a readable report
-├── SELECTION.md            Explain why these 50 questions were chosen
-├── data/
-│   ├── corpus.json         All 609 original articles
-│   ├── MultiHopRAG.json    50 complete, unchanged question records
-│   └── manifest.json      Source revision, file hashes, sizes, and counts
-└── tests/
-    ├── test_run.py         Data, independent execution, and pipeline checks
-    ├── test_scoring.py     Retrieval metrics and summary calculations
-    └── test_judge.py       Judge inputs, output format, and failures
-```
-
-Each question retains **`query`, `answer`, `question_type`, and `evidence_list`**, including the original evidence metadata and facts. There is no selection-manifest format or runtime question-index lookup. The loader numbers questions 1–50 within this local file for run records.
-
-Only article bodies and metadata are ingested. Only each question's `query` goes to the agent. Reference answers and evidence labels remain in the benchmark.
+Read [SELECTION.md](SELECTION.md) for coverage and [AUDIT.md](AUDIT.md) for the repair decisions. [data/repairs.json](data/repairs.json) records exact before/after edits; it is not another runtime benchmark.
 
 ## Run
 
@@ -34,30 +12,79 @@ From the project root:
 .venv/bin/python benchmarking-engine/MultihopRAG_50/run.py
 ```
 
-This creates an instance, ingests all 609 articles in one batch, and asks 50 questions. It then scores the saved responses, using the model configured in `llm_provider/.env` as the judge. A complete run makes **up to 100 model calls: 50 answers and 50 judgements**. Invalid agent responses are recorded as failures without a judge call. The current blank retrieval method supplies no passages.
+Without an instance ID, the command creates an instance and ingests the articles. To reuse an existing instance and skip ingestion:
 
-Results go to `data/benchmark_runs/MultihopRAG_50-<run-id>/`. **Open `report.md` first:** it starts with overall statistics, then a question overview and per-question answers, metrics, source checks, and judge explanations. Full metadata and retrieved passages are available in expandable details. The CLI prints the report path when the run finishes; interrupted or failed runs also receive a partial report.
+```sh
+.venv/bin/python benchmarking-engine/MultihopRAG_50/run.py --instance INSTANCE_ID
+```
 
-The original `run.json`, `ingestion.json`, `responses.jsonl`, `scores.jsonl`, and `summary.json` remain available for detailed inspection. Instance sources and query logs go to `data/instances/<instance-id>/`. Generating the report reads saved results and makes no model calls.
+The existing instance must contain exactly this benchmark's source documents, including metadata. Document order, internal IDs, and repeated ingestion do not affect the check. An unknown instance or a different corpus stops the run before any model calls.
+
+Both paths prepare or reuse the selected search index, ask all 50 questions, then score the saved responses. Every invocation saves a separate run under `data/benchmark_runs/MultihopRAG_50-<run-id>/`.
+
+## Python API
+
+From the project root, load this benchmark's runner:
+
+```python
+from importlib import import_module
+
+run_benchmark = import_module("benchmarking-engine.MultihopRAG_50.run").run_benchmark
+result = run_benchmark(instance_id="INSTANCE_ID")
+```
+
+Omit `instance_id` to create and ingest a new instance. The function returns run information, including `instance_id`, `instance_reused`, `run_dir`, status, and response/scoring counts. The CLI calls this same function.
+
+The earlier 74% BM25 result predates the question/evidence repairs and the simplified scorer. Keep it as a historical result; run the current benchmark for a comparable new baseline. Do not regenerate historical reports with changed reference labels.
 
 ## Scoring
 
-1. **Deterministic retrieval checks:** labelled-source coverage, labelled-fact text coverage, whether every labelled fact was retrieved, and retrieval time. Sources match by URL; duplicate results earn no extra credit. Original article text establishes whether returned passages actually meet across a boundary.
-2. **One judge call per valid response:** semantic answer correctness, citation-marker and metadata integrity, whether cited passages support each claim, and how many factual claims have sufficient citation support. The judge receives the exact agent request, response, and reference record. Reference facts cannot substitute for evidence missing from the agent's search results.
-3. **Separate results:** `scores.jsonl` keeps per-question scores and judge explanations; `summary.json` reports overall metrics and breakdowns by question type. Retrieval coverage is not applicable to null questions. Invalid responses and failed judgements are explicit; incomplete judging does not produce a completed answer-accuracy result.
+The scorecard has five measurements:
 
-Only retrieval time is included as an efficiency metric. Existing agent token and model-time records are not used in scoring. Reference answers and evidence labels enter the judge request only, after the agent's answers have been collected.
+| Measurement | Per-question calculation | Evaluated by |
+| --- | --- | --- |
+| Retrieval time | Search and passage construction, excluding preparation and model calls | Code |
+| Source coverage | Labelled article URLs represented by verified passages / labelled URLs expected | Code |
+| Fact coverage | Labelled source/fact pairs found in verified passages / labelled pairs expected | Code |
+| Citation integrity | Valid, used citation mappings / total citation targets | Code |
+| Answer correctness | Correct or incorrect compared with the reference answer | Correctness judge, except deterministic abstentions |
 
-## Provenance
+Source and fact coverage are N/A for null questions. Citation integrity is N/A for an abstention with no citations; a substantive answer without citations fails integrity. The overall citation percentage averages applicable per-question percentages instead of pooling all citations. Correctness includes all scheduled questions; an incomplete judgement leaves overall accuracy unavailable.
 
-Source: **MultiHop-RAG**, Yixuan Tang and Yi Yang, 2024. [Dataset](https://huggingface.co/datasets/yixuantt/MultiHopRAG) · [Repository](https://github.com/yixuantt/MultiHop-RAG) · [Paper](https://arxiv.org/abs/2401.15391).
+Coverage uses exact labelled wording after whitespace normalization, from the correct source. Overlapping or adjacent verified spans can jointly contain a fact. Alternative wording is not automatically credited by this deterministic measurement.
 
-The source revision is `71ac0d0bd1f951d2d6b70311f7d2ae404e1ffa82`; its declared license is [ODC-BY](https://opendatacommons.org/licenses/by/1-0/). The corpus is unchanged. The question file contains our coverage-oriented subset of original records, not an official benchmark split or a representative sample. See [SELECTION.md](SELECTION.md) for the selection logic and limitations.
+Citation integrity checks markers, mappings, original source metadata and exact passage locations. It does not judge whether the cited text proves the answer. There are no claim-support or synthesis scores. Only retrieval time is an efficiency metric; token counts and other timings stay in raw agent records.
 
-## Offline checks
+## Reports and saved inputs
+
+**Open `report.md` first.** Overall statistics appear first, followed by a question-wise results table. Each question then shows:
+
+- **Query** — visible
+- **Benchmark solution** — collapsible, saved reference data
+- **Retrieved info** — collapsible, saved passages, metadata and retrieval time
+- **Agent response** — collapsible, saved response data
+- **Scoring** — visible table of the five metrics and counts
+
+The three collapsible blocks display saved data without narrative summaries. Nested JSON in the agent response is expanded for readability; saved responses remain unchanged. Full raw scoring records remain in `scores.jsonl`. The source corpus is shared and pinned once per run. Rendering makes no model calls.
+
+A completed run directory contains `run.json`, `preparation.json`, `responses.jsonl`, `scores.jsonl`, `summary.json`, and `report.md`. A new-instance run also contains `ingestion.json`; a reused-instance run records `instance_reused: true` and `ingestion_batch_id: null` without creating a batch. Instance sources and query logs are under `data/instances/<instance-id>/`. These runtime files are ignored by Git.
+
+## Boundaries and failures
+
+Only original article bodies and metadata are ingested. Only the question text is sent to `agent.ask()`. Reference answers and evidence labels stay in the benchmark engine. The runner uses public agent APIs to create or open instances, check corpus contents, ingest when needed, prepare search, ask and close.
+
+All answers are collected before scoring. A valid, non-abstaining answer to an answerable question needs at most one correctness-judge call through `llm_provider/.env`; null cases and abstentions are checked by code. The judge receives only the question, agent answer and reference answer. It does not assess citations, retrieved context or reasoning.
+
+Malformed agent output is a scored failure: retrieval measurements remain available and no judge request is made. A judge failure leaves correctness unknown and stops the run, preserving completed work. The only run option is `--instance` (plus standard help); there are no automatic retries or runtime dataset downloads.
+
+## Source and checks
+
+MultiHop-RAG is by **Yixuan Tang and Yi Yang**, 2024. [Dataset](https://huggingface.co/datasets/yixuantt/MultiHopRAG) · [Repository](https://github.com/yixuantt/MultiHop-RAG) · [Paper](https://arxiv.org/abs/2401.15391).
+
+The upstream revision is `71ac0d0bd1f951d2d6b70311f7d2ae404e1ffa82`, with declared [ODC-BY](https://opendatacommons.org/licenses/by/1-0/) licensing. `data/manifest.json` pins this folder's files. These scoring definitions are ours, rather than a claim of identical scoring to the publication.
 
 ```sh
 .venv/bin/python -m unittest discover -s benchmarking-engine/MultihopRAG_50/tests -v
 ```
 
-These checks use simulated model replies and incur no API charges.
+Offline checks use simulated provider replies and no model credits.

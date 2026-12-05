@@ -10,9 +10,14 @@ from pathlib import Path
 
 from .context import build_context
 from .prompts import build_messages
-# Swap this import to choose a method with the same retrieve API. The workflow
-# only consumes its {text, metadata} passages, without knowing how they were found.
-from .retrieval.blank_retrieval import retrieve
+# Swap this import to choose the method. Preparation stays separate from a
+# question's retrieval timer; answering only consumes {text, metadata} passages.
+from .retrieval.bm25 import prepare, retrieve
+
+
+def prepare_search(instance_path: Path) -> dict:
+    """Prepare the selected method without asking a question or calling a model."""
+    return prepare(instance_path)
 
 
 class AnsweringError(RuntimeError):

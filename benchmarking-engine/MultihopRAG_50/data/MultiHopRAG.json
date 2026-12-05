@@ -11,7 +11,7 @@
         "source": "The Verge",
         "category": "technology",
         "published_at": "2023-09-28T12:00:00+00:00",
-        "fact": "Before his fall, Bankman-Fried made himself out to be the Good Boy of crypto — the trustworthy face of a sometimes-shady industry."
+        "fact": "Sam Bankman-Fried, the founder of failed cryptocurrency exchange FTX, is on trial for seven counts of wire fraud and conspiracy."
       },
       {
         "title": "SBF’s trial starts soon, but how did he — and FTX — get here?",
@@ -45,7 +45,7 @@
         "source": "Fortune",
         "category": "business",
         "published_at": "2023-09-26T21:11:15+00:00",
-        "fact": "No apartment in New York City has ever sold for close to that amount, James said."
+        "fact": "Among the allegations were that Trump claimed his Trump Tower apartment in Manhattan — a three-story penthouse replete with gold-plated fixtures — was nearly three times its actual size and valued the property at $327 million. No apartment in New York City has ever sold for close to that amount, James said."
       },
       {
         "title": "The $777 million surprise: Donald Trump is getting richer",
@@ -54,7 +54,7 @@
         "source": "The Age",
         "category": "business",
         "published_at": "2023-11-07T22:22:05+00:00",
-        "fact": "The prosecution argues that was to mask a drop in the value of one of his other properties."
+        "fact": "Between 2014 and 2015, Trump increased the value of the apartment to $US327 million from $US200 million. The prosecution argues that was to mask a drop in the value of one of his other properties."
       }
     ]
   },
@@ -71,7 +71,7 @@
     "evidence_list": []
   },
   {
-    "query": "Which entity is currently engaged with Amazon to address competition concerns, facilitating dialogue with consumer groups against Meta, deploying staff within its AI Office for future regulations, and has previously focused on illegal content and disinformation issues related to the Israel-Hamas war, as reported by TechCrunch?",
+    "query": "Which entity was reported by TechCrunch as working with Amazon to address competition concerns, facilitating dialogue in the consumer-protection process concerning Meta, planning staffing for a future AI Office, and having earlier acted on illegal-content and disinformation risks related to the Israel–Hamas war?",
     "answer": "European Commission",
     "question_type": "inference_query",
     "evidence_list": [
@@ -82,7 +82,7 @@
         "source": "TechCrunch",
         "category": "technology",
         "published_at": "2023-11-27T23:29:10+00:00",
-        "fact": "We continue to work through the process with the European Commission and are focused on addressing its questions and any identified concerns at this stage."
+        "fact": "Amazon was contacted for a response to the EU’s statement of objections. A company spokesperson sent us this statement in which it claims iRobot faces “intense competition” from other RVC suppliers:\n\nWe continue to work through the process with the European Commission and are focused on addressing its questions and any identified concerns at this stage."
       },
       {
         "title": "European consumer groups band together to fight Meta’s self-serving ad-free sub — branding it ‘unfair’ and ‘illegal’",
@@ -100,7 +100,7 @@
         "source": "TechCrunch",
         "category": "technology",
         "published_at": "2023-12-11T17:57:55+00:00",
-        "fact": "And some of these staff will also be deployed within the European Commission,” they added."
+        "fact": "Asked about resourcing for the AI Office, a Commission official said it will be decided in the future by the EU’s executive taking “an appropriate and official decision”. “The idea is that we can create a dedicated budget line for the Office and that we will be able also to recruit the national experts from Member States if we wish to on top of contractual agents and on top of permanent staff. And some of these staff will also be deployed within the European Commission,” they added."
       },
       {
         "title": "Elon Musk’s X faces first DSA probe in EU over illegal content risks, moderation, transparency and deceptive UX design",
@@ -109,7 +109,7 @@
         "source": "TechCrunch",
         "category": "technology",
         "published_at": "2023-12-18T13:04:56+00:00",
-        "fact": "Its earlier actions were focused on concerns about the spread of illegal content and disinformation related to the Israel-Hamas war."
+        "fact": "The opening of a formal DSA investigation on X comes hard on the heels of a complaint against X’s adtech by privacy rights group, noyb — although today’s formal proceeding is unlikely to be directly linked as the Commission has been probing the platform for months via a flurry of requests for information. Its earlier actions were focused on concerns about the spread of illegal content and disinformation related to the Israel-Hamas war."
       }
     ]
   },
@@ -156,7 +156,7 @@
         "source": "Live Science: The Most Interesting Articles",
         "category": "science",
         "published_at": "2023-09-28T11:01:16+00:00",
-        "fact": "When water is warmer, the metabolism of things living in the water runs faster and they use up oxygen more quickly, so that makes the problem even worse."
+        "fact": "As a result of climate change, the ocean is getting warmer and that means it can't carry as much dissolved oxygen . When water is warmer, the metabolism of things living in the water runs faster and they use up oxygen more quickly, so that makes the problem even worse."
       },
       {
         "title": "'They seemed primed to take over': How the Great Dying doomed the 'beast tooth' and set the stage for the dawn of the dinosaurs",
@@ -170,7 +170,7 @@
     ]
   },
   {
-    "query": "Which global cryptocurrency exchange, reported by both TechCrunch and CNBC as the largest of its kind within 180 days of its June 2017 launch, withdrew a multi-billion dollar equivalent in assets from FTX and is still operational despite its CEO agreeing to step down following legal challenges?",
+    "query": "Which global cryptocurrency exchange was described by TechCrunch as becoming the world's largest within 180 days of its June 2017 launch and withdrawing a $2.1 billion-equivalent BUSD/FTT position linked to FTX, and by CNBC as still operating after its CEO agreed to step down?",
     "answer": "Binance",
     "question_type": "inference_query",
     "evidence_list": [
@@ -181,7 +181,7 @@
         "source": "TechCrunch",
         "category": "technology",
         "published_at": "2023-10-01T14:00:29+00:00",
-        "fact": "Around the same time it was exposed, the world’s largest crypto exchange, Binance, started pulling out its remaining $2.1 billion equivalent of cash in BUSD and FTT."
+        "fact": "Around the same time it was exposed, the world’s largest crypto exchange, Binance, started pulling out its remaining $2.1 billion equivalent of cash in BUSD and FTT. (It had an equity position in FTX from 2019 to 2021.) This essentially triggered a bank run on FTX."
       },
       {
         "title": "Binance to pay $4.3B in fines and CEO ‘CZ’ to step down, plead guilty to anti-money laundering charges",
@@ -224,7 +224,7 @@
         "source": "Sporting News",
         "category": "sports",
         "published_at": "2023-10-24T22:32:27+00:00",
-        "fact": "These delays may lead to bets being refunded depending on the circumstances and the specific rules of your sportsbook."
+        "fact": "Another rule many sportsbooks follow for baseball bets is weather-related, such as if a game is suspended due to rain or other weather conditions. These delays may lead to bets being refunded depending on the circumstances and the specific rules of your sportsbook."
       },
       {
         "title": "Line Shopping in Sports Betting - How to Find the Best Odds",
@@ -316,7 +316,7 @@
         "source": "Sporting News",
         "category": "sports",
         "published_at": "2023-12-05T20:45:25+00:00",
-        "fact": "Of Miami's five remaining opponents, four have pass defenses ranked in the league's top eight."
+        "fact": "There's a good reason why Tyreek Hill is such a heavy favorite to win OPOY. The Dolphins wide receiver is on track to become the first player with 2,000-plus receiving yards in a single season.\n\nBut there is a solid chance he does not hit that mark. Of Miami's five remaining opponents, four have pass defenses ranked in the league's top eight."
       }
     ]
   },
@@ -332,7 +332,7 @@
         "source": "The Verge",
         "category": "technology",
         "published_at": "2023-11-07T15:00:40+00:00",
-        "fact": "But while this will probably come up later in the trial, Epic chose to focus more on simply painting Google as the bad guy on day one."
+        "fact": "The upshot for consumers, Epic’s earlier legal filings have suggested, is that we pay higher prices for apps than we would if there were more competition and / or lower app store and payment processing fees. But while this will probably come up later in the trial, Epic chose to focus more on simply painting Google as the bad guy on day one."
       },
       {
         "title": "5 things we learned so far about the Google antitrust case",
@@ -424,7 +424,7 @@
         "source": "CBSSports.com",
         "category": "sports",
         "published_at": "2023-10-13T21:17:17+00:00",
-        "fact": "New customers can get up to $1000 in bonus bets if they lose their first bet."
+        "fact": "5. Caesars Sportsbook: Similar to MGM, the rewards program is what Caesars is most known for in that customers can redeem their wagering credits for use at Caesars properties. New customers can get up to $1000 in bonus bets if they lose their first bet."
       },
       {
         "title": "Vermont Sportsbook Promos and Sports Betting Launch News",
@@ -506,7 +506,7 @@
     ]
   },
   {
-    "query": "Which football club, recently discussed in articles by The New York Times, The Guardian, and Sky Sports, experienced a home defeat in the Premier League, has a player named Reece James who may undergo a late fitness check, and is expanding its U.S. presence under Todd Boehly's co-ownership?",
+    "query": "Which football club, discussed in articles by The New York Times, The Guardian, and Sky Sports, experienced a home Premier League defeat, had Reece James facing a late fitness check, and was described as a club whose U.S. profile and reach could sensibly expand under Todd Boehly's co-ownership?",
     "answer": "Chelsea",
     "question_type": "inference_query",
     "evidence_list": [
@@ -535,12 +535,12 @@
         "source": "Sky Sports",
         "category": "sports",
         "published_at": "2023-10-20T21:30:00+00:00",
-        "fact": "Late checks will be made on the fitness of Reece James, Axel Disasi and Nicolas Jackson, while Benoit Badiashile could return from a long-term injury."
+        "fact": "Armando Broja will miss Chelsea's game against Arsenal due to \"irritation\" in his knee. Late checks will be made on the fitness of Reece James, Axel Disasi and Nicolas Jackson, while Benoit Badiashile could return from a long-term injury."
       }
     ]
   },
   {
-    "query": "Did the 'Sporting News' report on Brock Purdy's performance before or after highlighting the New Orleans' comeback with two fourth quarter touchdowns in the NFL games?",
+    "query": "Was Sporting News' report on Brock Purdy's four-touchdown performance published before or after its report on New Orleans' fourth-quarter comeback?",
     "answer": "Before",
     "question_type": "temporal_query",
     "evidence_list": [
@@ -658,7 +658,7 @@
     ]
   },
   {
-    "query": "Does the FOX News - Health article linking Influenza to serious health complications agree with the FOX News - Health article on GLP-1 agonist medications concerning the potential for rare but serious health complications from medical conditions or treatments?",
+    "query": "Does one FOX News - Health article warn that influenza can lead to serious complications, while the other describes rare but concerning digestive complications associated with GLP-1 medications?",
     "answer": "Yes",
     "question_type": "comparison_query",
     "evidence_list": [
@@ -679,11 +679,20 @@
         "category": "health",
         "published_at": "2023-10-07T09:30:42+00:00",
         "fact": "Although these complications were rare, the researchers found them concerning, given that millions of people are using these medications worldwide."
+      },
+      {
+        "title": "Ozempic, Wegovy may be linked to stomach paralysis and other digestive issues in large-scale study",
+        "author": null,
+        "url": "https://www.foxnews.com/health/ozempic-wegovy-may-be-linked-stomach-paralysis-other-digestive-issues-large-scale-study",
+        "source": "FOX News - Health",
+        "category": "health",
+        "published_at": "2023-10-07T09:30:42+00:00",
+        "fact": "Compared to another weight loss drug , bupropion-naltrexone, those who took a GLP-1 agonist were 3.67 times more likely to develop stomach paralysis, had a 9.09 times higher risk of pancreatitis and were 4.22 times more likely to have bowel obstruction."
       }
     ]
   },
   {
-    "query": "After the report from Fortune on October 4, 2023, which described the success of FTX as being built on lies, and the subsequent report from TechCrunch on October 6, 2023, detailing Caroline Ellison taking $14 billion from customers under Sam Bankman-Fried's instruction, did TechCrunch maintain consistency in its portrayal of Sam Bankman-Fried's actions in its October 7, 2023, article alleging his knowing commitment of fraud?",
+    "query": "Do these reports contain the stated accounts and appear in this original-publication order: Fortune reports the prosecutor's allegation that FTX's apparent success was built on lies; TechCrunch's rolling trial-updates page, in its stored version, reports Ellison's testimony that she took $14 billion under Bankman-Fried's instructions; then TechCrunch's weekly roundup reports the prosecution's personal-gain fraud allegation? Use the rolling page's initial publication timestamp, not the date of its later updates.",
     "answer": "Yes",
     "question_type": "temporal_query",
     "evidence_list": [
@@ -703,7 +712,7 @@
         "source": "Fortune",
         "category": "business",
         "published_at": "2023-10-04T23:32:53+00:00",
-        "fact": "But “all of that, all of it, was built on lies,” Rehn declared to the jury."
+        "fact": "“One year ago, it looked like the defendant was on the top of the world,” began Thane Rehn, a prosecutor for the government, in his opening statement. The former CEO of FTX oversaw a supposedly thriving crypto exchange, jetted between international locales, and hobnobbed with celebrities like Tom Brady and Larry David. He repeatedly emphasized to customers that their money was safe and secure.\n\nBut “all of that, all of it, was built on lies,” Rehn declared to the jury. “Behind the curtains, he was not what he appeared to be.”"
       },
       {
         "title": "Sam Altman backs teens’ startup, Google unveils the Pixel 8 and TikTok tests an ad-free tier",
@@ -808,12 +817,12 @@
         "source": "Polygon",
         "category": "entertainment",
         "published_at": "2023-11-17T13:15:48+00:00",
-        "fact": "So, whether you have a phone or tablet, this controller can easily connect via Bluetooth."
+        "fact": "Beyond PC compatibility, the Xbox controller boasts native compatibility on Steam Deck, plus recent versions of Android and iOS. So, whether you have a phone or tablet, this controller can easily connect via Bluetooth."
       }
     ]
   },
   {
-    "query": "Has the focus of the European Commission's involvement reported by TechCrunch changed from addressing competition concerns in Amazon's iRobot purchase to facilitating dialogue and assessing issues with Meta's ad-free subscription service to probing Elon Musk's X over illegal content risks and moderation practices?",
+    "query": "Do the TechCrunch reports describe, in original-publication order, Amazon saying it was working with the European Commission on competition concerns over iRobot, the Commission facilitating consumer-protection dialogue concerning Meta, and the Commission opening a formal investigation into X's risk-management and content-moderation practices?",
     "answer": "Yes",
     "question_type": "temporal_query",
     "evidence_list": [
@@ -833,7 +842,7 @@
         "source": "TechCrunch",
         "category": "technology",
         "published_at": "2023-11-27T23:29:10+00:00",
-        "fact": "We continue to work through the process with the European Commission and are focused on addressing its questions and any identified concerns at this stage."
+        "fact": "Amazon was contacted for a response to the EU’s statement of objections. A company spokesperson sent us this statement in which it claims iRobot faces “intense competition” from other RVC suppliers:\n\nWe continue to work through the process with the European Commission and are focused on addressing its questions and any identified concerns at this stage."
       },
       {
         "title": "Elon Musk’s X faces first DSA probe in EU over illegal content risks, moderation, transparency and deceptive UX design",
@@ -842,12 +851,12 @@
         "source": "TechCrunch",
         "category": "technology",
         "published_at": "2023-12-18T13:04:56+00:00",
-        "fact": "Its earlier actions were focused on concerns about the spread of illegal content and disinformation related to the Israel-Hamas war."
+        "fact": "Announcing the opening of a “formal proceeding” today, the European Commission said the investigation will look at whether the social networking platform may have breached rules linked to risk management, content moderation, dark patterns, advertising transparency and data access for researchers."
       }
     ]
   },
   {
-    "query": "Was the narrative concerning Caroline Ellison's role and actions as the CEO of Alameda Research consistent between the report from Fortune published on October 4, 2023, which discussed Mark Cohen's claims about her, and the subsequent reports from The Verge regarding statements made by her?",
+    "query": "Does Fortune report Ellison being blamed for inadequate protection against crypto-market risk, while the two Verge reports describe her confession to taking customer funds with Bankman-Fried's approval and her largely nominal CEO role—and was the Fortune report originally published after both Verge reports?",
     "answer": "no",
     "question_type": "temporal_query",
     "evidence_list": [
@@ -858,7 +867,7 @@
         "source": "The Verge",
         "category": "technology",
         "published_at": "2023-10-12T23:08:14+00:00",
-        "fact": "When Changpeng Zhao, the CEO of Binance, announced on Twitter that he intended to acquire FTX, Ellison confessed the theft of customer funds to him and a few other employees, Drappi said."
+        "fact": "In the recording, Ellison did indeed confess to stealing customer funds with Bankman-Fried’s approval."
       },
       {
         "title": "In the end, the FTX trial was about the friends screwed along the way",
@@ -906,7 +915,7 @@
     ]
   },
   {
-    "query": "Between the report from The Verge on September 28, 2023, concerning Sam Bankman-Fried's image before the collapse of FTX, and the report from Fortune on October 4, 2023, regarding the nature of Sam Bankman-Fried's success with FTX, was there consistency in the portrayal of Sam Bankman-Fried's actions related to the cryptocurrency industry?",
+    "query": "Does The Verge describe Bankman-Fried's pre-collapse image as a trustworthy crypto figure, while Fortune reports the prosecutor's allegation that FTX's apparent success was built on lies and TechCrunch reports the prosecution's personal-gain allegation—and was the Verge article originally published after both of those reports?",
     "answer": "No",
     "question_type": "temporal_query",
     "evidence_list": [
@@ -917,7 +926,7 @@
         "source": "Fortune",
         "category": "business",
         "published_at": "2023-10-04T23:32:53+00:00",
-        "fact": "But “all of that, all of it, was built on lies,” Rehn declared to the jury."
+        "fact": "“One year ago, it looked like the defendant was on the top of the world,” began Thane Rehn, a prosecutor for the government, in his opening statement. The former CEO of FTX oversaw a supposedly thriving crypto exchange, jetted between international locales, and hobnobbed with celebrities like Tom Brady and Larry David. He repeatedly emphasized to customers that their money was safe and secure.\n\nBut “all of that, all of it, was built on lies,” Rehn declared to the jury. “Behind the curtains, he was not what he appeared to be.”"
       },
       {
         "title": "The FTX trial is bigger than Sam Bankman-Fried",
@@ -999,7 +1008,7 @@
     ]
   },
   {
-    "query": "Which entity, currently in the process of recruiting a new Chair due to Andrew Sutch's impending departure, is also addressing concerns over financial result delays caused by an updated valuation from Citrin Cooperman, as reported by Music Business Worldwide?",
+    "query": "Which entity announced recruitment for Andrew Sutch’s successor in Music Business Worldwide’s September 28 report and, in its December 19 report, delayed financial results amid concerns about a valuation from Citrin Cooperman?",
     "answer": "Hipgnosis Songs Fund",
     "question_type": "inference_query",
     "evidence_list": [
@@ -1010,7 +1019,7 @@
         "source": "Music Business Worldwide",
         "category": "business",
         "published_at": "2023-12-19T23:02:01+00:00",
-        "fact": "According to UK-listed HSF, it’s all to do with a recently-updated company valuation from HSF’s official independent valuer, US-headquartered Citrin Cooperman (CC)."
+        "fact": "The drama at Hipgnosis Songs Fund isn’t letting up for the Holidays, it seems.\n\nThis morning (December 19), the company’s board – now led by Chairman, Rob Naylor – issued a statement announcing that HSF would no longer, as previously expected, be issuing its latest financial results today.\n\nInstead, the results (covering the six months to end of September 2023) are now expected to be published sometime before the close of December 31.\n\nThe reason for the delay? According to UK-listed HSF, it’s all to do with a recently-updated company valuation from HSF’s official independent valuer, US-headquartered Citrin Cooperman (CC)."
       },
       {
         "title": "Hipgnosis Songs Fund Chair, Andrew Sutch, to step down; all-important ‘continuation vote’ likely to take place on October 26",
@@ -1069,7 +1078,7 @@
         "source": "Polygon",
         "category": "entertainment",
         "published_at": "2023-11-17T13:15:48+00:00",
-        "fact": "So, whether you have a phone or tablet, this controller can easily connect via Bluetooth."
+        "fact": "Beyond PC compatibility, the Xbox controller boasts native compatibility on Steam Deck, plus recent versions of Android and iOS. So, whether you have a phone or tablet, this controller can easily connect via Bluetooth."
       }
     ]
   },
@@ -1139,7 +1148,7 @@
     "evidence_list": []
   },
   {
-    "query": "After the report by The Age on October 22, 2023, which maintained that Google manipulates Search to maximise ad revenue, and the subsequent report by TechCrunch on November 13, 2023, detailing Google's expenditure to be the default search engine, was there consistency in the portrayal of Google's business practices in the TechCrunch article published on December 15, 2023, regarding the class action antitrust suit against Google?",
+    "query": "Do these reports contain the stated accounts and appear in this original-publication order: The Age describes Megan Gray's disputed allegation about manipulating search for ad revenue; TechCrunch reports Google's payments to become the default search engine; then TechCrunch reports a publisher's allegations that Google siphons off content, readers and ad revenue through anticompetitive means?",
     "answer": "Yes",
     "question_type": "temporal_query",
     "evidence_list": [
@@ -1159,7 +1168,7 @@
         "source": "The Age",
         "category": "technology",
         "published_at": "2023-10-22T18:00:00+00:00",
-        "fact": "She admits that she may have misinterpreted the evidence, but maintains that Google manipulates Search to maximise ad revenue."
+        "fact": "This month, Wired posted an opinion article by lawyer and privacy advocate Megan Gray, which alleged that Google had accidentally revealed during the trial that it manipulates people’s search queries for maximum ad revenue. The example given was replacing a search for “children’s clothing” with “NIKOLAI-brand kidswear”. Loading Google rejected this in very strong terms, saying the piece was misleading and inaccurate while denying ever altering search terms. Wired removed the article for not meeting its standards, but the degree to which it was shared on social media and boosted in write-ups at other outlets shows just how willing people are to accept foul play on Google’s part. A suspicion of privacy invasion and inappropriate data handling follows the company at all times.\n\nGrey herself is a former vice-president at DuckDuckGo, a privacy-focused company founded explicitly to counter giants such as Google. She admits that she may have misinterpreted the evidence, but maintains that Google manipulates Search to maximise ad revenue."
       },
       {
         "title": "News publisher files class action antitrust suit against Google, citing AI’s harms to their bottom line",
@@ -1184,7 +1193,7 @@
         "source": "The Age",
         "category": "entertainment",
         "published_at": "2023-09-26T05:26:05+00:00",
-        "fact": "Love Story This finally brings us to the fated sighting of Swift at Arrowhead Stadium on Monday, cheering on No."
+        "fact": "This finally brings us to the fated sighting of Swift at Arrowhead Stadium on Monday, cheering on No. 87 with gusto."
       },
       {
         "title": "Taylor Swift-Travis Kelce timeline: Everything to know about rumored romance between pop star, Chiefs TE",
@@ -1300,7 +1309,7 @@
     ]
   },
   {
-    "query": "Between the report from The Verge on Apple's defense of its Google Search deal published on September 26, 2023, and the class action antitrust suit against Google reported by TechCrunch on December 15, 2023, was there a change in the portrayal of Google's impact on competitors and the market?",
+    "query": "Do these reports contain the stated accounts and appear in this original-publication order: The Verge reports Eddy Cue's defence that there was no valid alternative to Google Search; another Verge article describes Google's navigation goal and its profound effect on how the internet looked; then TechCrunch reports publisher allegations that Google siphons off content, readers and ad revenue through anticompetitive means?",
     "answer": "Yes",
     "question_type": "temporal_query",
     "evidence_list": [
@@ -1311,7 +1320,7 @@
         "source": "The Verge",
         "category": "technology",
         "published_at": "2023-11-01T13:00:00+00:00",
-        "fact": "The company did accomplish that goal, but in doing so, it inadvertently and profoundly changed how the internet looked."
+        "fact": "Google had started with a noble cause: trying to make the internet easier to navigate at scale. The company did accomplish that goal, but in doing so, it inadvertently and profoundly changed how the internet looked."
       },
       {
         "title": "Apple defends Google Search deal in court: ‘There wasn’t a valid alternative’",

@@ -16,9 +16,14 @@
     },
     "MultiHopRAG.json": {
       "derived_from": "https://huggingface.co/datasets/yixuantt/MultiHopRAG/resolve/71ac0d0bd1f951d2d6b70311f7d2ae404e1ffa82/MultiHopRAG.json",
-      "sha256": "4921bb6a16900017ee664c86658e662c823f7555d47643768a352ff0862544fa",
-      "bytes": 87558,
+      "sha256": "0927b4b2add24435ecc46bad63bca59dc5c4ecba51680c9ac19ed7e25887c15c",
+      "bytes": 93675,
       "records": 50
+    },
+    "repairs.json": {
+      "sha256": "7c103606ad0c162bcd43a9e6cea96aadfd045d5b37a83b08d710eca668080793",
+      "bytes": 108419,
+      "records": 22
     }
   }
 }

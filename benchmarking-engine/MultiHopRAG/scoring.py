@@ -1,4 +1,4 @@
-"""Score saved retrieval first, then ask a judge about the answer and citations.
+"""Score saved retrieval first, then judge only answer correctness.
 
 Retrieval metrics compare the actual model-visible passages with the benchmark
 labels. Reference documents are used only to verify passage adjacency when a
@@ -7,13 +7,17 @@ configuration is changed here. Judge requests remain in benchmark records.
 """
 
 from collections import Counter, defaultdict
+from copy import deepcopy
 import json
 import math
+import re
 
 if __package__:
     from .judge import JudgeError, judge_response
+    from .provenance import check_locations, document_fingerprint
 else:
     from judge import JudgeError, judge_response
+    from provenance import check_locations, document_fingerprint
 
 
 def _normalize(text: str) -> str:
@@ -36,30 +40,21 @@ def _passages(response: dict) -> list[dict]:
     return passages
 
 
-def _covered_windows(body: str, passages: list[str]) -> list[str]:
-    """Join retrieved spans only where the original article proves they touch."""
-    intervals = []
-    for passage in passages:
-        if not passage:
-            continue
-        position = body.find(passage)
-        while position != -1:
-            intervals.append((position, position + len(passage)))
-            position = body.find(passage, position + 1)
+def _covered_windows(body: str, intervals: list[tuple[int, int]]) -> list[str]:
+    """Join verified original-body spans only when they overlap or touch."""
     merged = []
     for start, end in sorted(intervals):
-        # Normalization leaves a single space between words. A boundary space
-        # does not count as missing evidence, but intervening words do.
         if merged and (start <= merged[-1][1] or not body[merged[-1][1]:start].strip()):
             merged[-1][1] = max(merged[-1][1], end)
         else:
             merged.append([start, end])
-    return [body[start:end] for start, end in merged]
+    return [_normalize(body[start:end]) for start, end in merged]
 
 
 def _retrieval_metrics(response: dict, reference: dict, documents: list[dict]) -> dict:
-    """Calculate URL coverage and exact labelled-fact coverage without calling a model."""
+    """Calculate coverage using only exact, versioned source spans verified in the corpus."""
     passages = _passages(response)
+    locations = check_locations(passages, {}, documents)
     evidence = reference.get("evidence_list")
     if not isinstance(evidence, list) or any(
             not isinstance(item, dict) or not isinstance(item.get("url"), str) or not item["url"]
@@ -67,24 +62,26 @@ def _retrieval_metrics(response: dict, reference: dict, documents: list[dict]) -
         raise ValueError("Reference evidence needs a source URL and nonempty fact text")
     facts = list(dict.fromkeys((item["url"], _normalize(item["fact"])) for item in evidence))
     expected_sources = list(dict.fromkeys(url for url, _ in facts))
-    by_source = defaultdict(list)
-    for passage in passages:
-        url = passage["metadata"].get("url")
-        if isinstance(url, str):
-            by_source[url].append(_normalize(passage["text"]))
+    by_source, intervals = defaultdict(list), defaultdict(list)
+    for passage, check in zip(passages, locations["passages"]):
+        if not check["valid"]:
+            continue
+        url = check["source_url"]
+        by_source[url].append(_normalize(passage["text"]))
+        location = check["location"]
+        intervals[location["document_sha256"]].append((location["start_char"], location["end_char"]))
 
-    # Keep windows separate across different documents, including versions that
-    # share a URL. Never glue passages together merely because search ranked
-    # them next to each other.
+    # Version fingerprints keep spans from revised bodies separate. Article
+    # URLs still determine the number of original documents, not passage IDs.
     windows = defaultdict(list)
     for document in documents:
-        url = document["metadata"].get("url")
-        if url in expected_sources and url in by_source:
-            windows[url].extend(_covered_windows(_normalize(document["body"]), by_source[url]))
-    fact_checks = []
-    for url, fact in facts:
-        found = any(fact in text for text in by_source.get(url, [])) or any(fact in text for text in windows.get(url, []))
-        fact_checks.append({"source_url": url, "fact": fact, "retrieved": found})
+        digest = document_fingerprint(document)
+        if digest in intervals:
+            windows[document["metadata"].get("url")].extend(_covered_windows(document["body"], intervals[digest]))
+    fact_checks = [{"source_url": url, "fact": fact,
+                    "retrieved": any(fact in text for text in by_source.get(url, []))
+                                 or any(fact in text for text in windows.get(url, []))}
+                   for url, fact in facts]
     source_checks = [{"source_url": url, "retrieved": url in by_source} for url in expected_sources]
     found_sources = sum(item["retrieved"] for item in source_checks)
     found_facts = sum(item["retrieved"] for item in fact_checks)
@@ -97,159 +94,166 @@ def _retrieval_metrics(response: dict, reference: dict, documents: list[dict]) -
         "source_coverage": found_sources / len(expected_sources) if expected_sources else None,
         "expected_fact_count": len(facts),
         "retrieved_expected_fact_count": found_facts,
-        "evidence_text_coverage": found_facts / len(facts) if facts else None,
-        "all_labelled_facts_retrieved": found_facts == len(facts) if facts else None,
-        "retrieval_elapsed_seconds": elapsed,
-        "sources": source_checks,
-        "facts": fact_checks,
+        "fact_coverage": found_facts / len(facts) if facts else None,
+        "retrieval_elapsed_seconds": elapsed, "sources": source_checks, "facts": fact_checks,
+        "passage_checks": locations["passages"],
     }
 
 
 def _reject_constant(value: str) -> None:
-    """Reject non-JSON numbers accepted by Python's permissive default parser."""
+    """Reject non-JSON numbers instead of interpreting them as valid output."""
     raise ValueError("Non-finite values are not valid JSON")
 
 
 def _parse_response(response: dict) -> dict:
-    """Accept the prompted JSON shape without repairing or completing model output."""
+    """Read the two-key output contract without repairing model text.
+
+    Individual citation values are assessed by citation integrity. A malformed
+    citation value must not turn an otherwise readable answer into a parsing error.
+    """
     if response.get("status") != "completed" or not isinstance(response.get("answer"), str):
         raise ValueError("The agent did not return a completed text response")
     parsed = json.loads(response["answer"], parse_constant=_reject_constant)
+    # Also reject overflowed JSON floats, such as 1e999, in nested metadata.
+    json.dumps(parsed, allow_nan=False)
     if (not isinstance(parsed, dict) or set(parsed) != {"answer", "citations"}
             or (parsed["answer"] is not None and
                 (not isinstance(parsed["answer"], str) or not parsed["answer"].strip()))
-            or not isinstance(parsed["citations"], dict)
-            or any(not isinstance(metadata, dict) for metadata in parsed["citations"].values())):
-        raise ValueError("Agent output must contain answer and citation metadata objects")
+            or not isinstance(parsed["citations"], dict)):
+        raise ValueError("Agent output must contain answer and citations")
     return parsed
 
 
-def _citation_metrics(result: dict, abstained: bool) -> dict:
-    """Derive rates from the judge's explicit claims and citation-to-claim checks."""
-    claims = result["claims"]
-    pairs = [citation for claim in claims for citation in claim["citations"]]
-    supported_pairs = sum(citation["supports_claim"] for citation in pairs)
-    supported_claims = sum(bool(claim["citations"]) and claim["supported_by_citations"] for claim in claims)
-    return {
-        "integrity_valid": result["citation_integrity_valid"],
-        "integrity_reason": result["citation_integrity_reason"],
-        "claim_count": len(claims),
-        "citation_claim_pair_count": len(pairs),
-        "supported_citation_claim_pair_count": supported_pairs,
-        "supported_claim_count": supported_claims,
-        "support_rate": None if abstained else supported_pairs / len(pairs) if pairs else 0.0,
-        "supported_claim_coverage": None if abstained else supported_claims / len(claims) if claims else 0.0,
-    }
+def _citation_integrity(parsed: dict, passages: list[dict], documents: list[dict]) -> dict:
+    """Score unique citation markers by usage and exact retrieved-source mapping.
+
+    This is a pointer check, not a claim-support judgement. Include dangling
+    markers and unused entries in the denominator; repeated use counts once.
+    """
+    used = set(re.findall(r"\[[^\[\]\r\n]*\]", parsed["answer"] or ""))
+    mappings = dict(parsed["citations"])
+    for marker in sorted(used):
+        mappings.setdefault(marker, None)
+    checks = check_locations(passages, mappings, documents)["citations"]
+    for check in checks:
+        marker = check["marker"]
+        check["used"] = marker in used
+        if not check["used"]:
+            check.update(valid=False, reason="Citation entry is not used in the answer.")
+        elif marker not in parsed["citations"]:
+            check.update(valid=False, reason="Inline marker has no citation entry.")
+    valid = sum(check["valid"] for check in checks)
+    total = len(checks)
+    if total:
+        rate = valid / total
+        reason = f"{valid} of {total} unique citation markers have valid, used passage mappings."
+    elif parsed["answer"] is None:
+        rate = None
+        reason = "Not applicable: an abstention has no citations."
+    else:
+        # A substantive answer without citations fails; it does not get a free N/A.
+        rate = 0.0
+        reason = "The answer contains no citation markers or entries."
+    return {"valid_citation_count": valid, "citation_count": total,
+            "rate": rate, "checks": checks, "reason": reason}
 
 
 def score_response(query: str, agent_response: dict, reference: dict, documents: list[dict]) -> dict:
-    """Compute deterministic retrieval statistics, then perform one independent judgement."""
+    """Measure retrieval and citations in code, then assess answer meaning if needed."""
     if query != reference.get("query"):
         raise ValueError("The question does not match its reference record")
+    retrieval = _retrieval_metrics(agent_response, reference, documents)
+    passages = _passages(agent_response)
+    # Keep the exact inputs consumed by scoring with every question. The full
+    # corpus is shared and pinned in run.json, rather than repeated 50 times.
     score = {
         "question_type": reference["question_type"],
-        "status": "completed",
-        "response_format_valid": False,
-        "abstained": None,
-        "retrieval": _retrieval_metrics(agent_response, reference, documents),
-        "answer_correct": None,
-        "answer_reason": None,
-        "citations": None,
-        "judge": None,
+        "status": "completed", "response_format_valid": False, "abstained": None,
+        "inputs": {"question": query,
+                   "agent_response": {"status": agent_response.get("status"),
+                                      "answer": agent_response.get("answer")},
+                   "reference": deepcopy(reference),
+                   "retrieval": {"passages": deepcopy(passages),
+                                 "elapsed_seconds": retrieval["retrieval_elapsed_seconds"]}},
+        "retrieval": retrieval,
+        "citation_integrity": {"valid_citation_count": None, "citation_count": None,
+                               "rate": None, "checks": [],
+                               "reason": "Not assessable: the structured response is invalid."},
+        "answer_correct": None, "answer_reason": None, "judge": None,
     }
     try:
         parsed = _parse_response(agent_response)
     except (TypeError, ValueError, RecursionError):
-        # Invalid output is an agent failure, not an ungraded semantic answer.
-        # Preserve retrieval measurements and do not spend on a judge request.
         score.update(status="invalid_response", answer_correct=False,
-                     answer_reason="The agent response is truncated or does not match the required JSON format.",
-                     citations={"integrity_valid": False,
-                                "integrity_reason": "Citation metadata could not be read from valid agent JSON.",
-                                "claim_count": None, "citation_claim_pair_count": None,
-                                "supported_citation_claim_pair_count": None, "supported_claim_count": None,
-                                "support_rate": None, "supported_claim_coverage": None},
+                     answer_reason="The response is truncated or does not match the required JSON format.",
                      judge={"status": "not_run", "reason": "invalid_agent_response"})
         return score
-    score.update(response_format_valid=True, abstained=parsed["answer"] is None)
+    score.update(response_format_valid=True, abstained=parsed["answer"] is None,
+                 citation_integrity=_citation_integrity(parsed, passages, documents))
+    if reference["question_type"] == "null_query":
+        correct = parsed["answer"] is None
+        score.update(answer_correct=correct,
+                     answer_reason=("Correctly returned null for a question labelled unanswerable."
+                                    if correct else "The question is labelled unanswerable; expected answer: null."),
+                     judge={"status": "not_run", "reason": "null_reference"})
+        return score
+    if parsed["answer"] is None:
+        score.update(answer_correct=False,
+                     answer_reason="The agent abstained, but the benchmark has an answer.",
+                     judge={"status": "not_run", "reason": "agent_abstention"})
+        return score
     try:
-        judgement = judge_response(agent_response, reference)
+        judgement = judge_response(query, parsed["answer"], reference["answer"])
     except JudgeError as error:
-        score.update(status="judge_error", judge={"status": "error", **error.record})
+        score.update(status="judge_error", answer_reason="Answer judgement is unavailable.",
+                     judge={"status": "error", **error.record})
         return score
     except Exception as error:
-        # Do not log arbitrary provider exception messages; they can contain
-        # upstream response bodies. The runner stops on this explicit status.
-        score.update(status="judge_error", judge={"status": "error", "error": {"type": type(error).__name__}})
+        # Never copy raw provider exception text into the benchmark records.
+        score.update(status="judge_error", answer_reason="Answer judgement is unavailable.",
+                     judge={"status": "error", "error": {"type": type(error).__name__}})
         return score
     result = judgement["result"]
     score.update(answer_correct=result["answer_correct"], answer_reason=result["answer_reason"],
-                 citations=_citation_metrics(result, score["abstained"]),
                  judge={"status": "completed", **judgement})
     return score
 
 
 def _mean(values) -> float | None:
-    """Average available measurements; undefined measurements do not become zero."""
+    """Average measured values, excluding inapplicable or unavailable entries."""
     available = [value for value in values if value is not None]
     return sum(available) / len(available) if available else None
 
 
 def _summarize_group(scores: list[dict], references: list[dict]) -> dict:
-    """Summarize one known denominator, exposing incomplete grading explicitly."""
+    """Summarize the five metrics with explicit denominators and failure counts."""
     count = len(references)
     graded = sum(type(score["answer_correct"]) is bool for score in scores)
     correct = sum(score["answer_correct"] is True for score in scores)
     null_count = sum(reference["question_type"] == "null_query" for reference in references)
-    answerable_count = count - null_count
-    null_scores = [score for score in scores if score["question_type"] == "null_query"]
-    answerable_scores = [score for score in scores if score["question_type"] != "null_query"]
-    correct_abstentions = sum(score["abstained"] is True and score["answer_correct"] is True for score in null_scores)
-    unnecessary_abstentions = sum(score["abstained"] is True for score in answerable_scores)
     retrieval = [score["retrieval"] for score in scores]
-    evidence_scores = [item for item in retrieval if item["evidence_text_coverage"] is not None]
-    citations = [score["citations"] for score in scores if score["citations"] is not None]
-    null_graded = sum(type(score["answer_correct"]) is bool for score in null_scores)
+    citations = [score["citation_integrity"]["rate"] for score in scores]
     return {
-        "question_count": count,
-        "questions_scored": len(scores),
-        "ungraded_question_count": count - graded,
-        "correct_answer_count": correct,
+        "question_count": count, "questions_scored": len(scores),
+        "ungraded_question_count": count - graded, "correct_answer_count": correct,
         "answer_accuracy": correct / count if count and graded == count else None,
         "invalid_response_count": sum(score["status"] == "invalid_response" for score in scores),
         "judge_error_count": sum(score["status"] == "judge_error" for score in scores),
-        "response_format_valid_rate": sum(score["response_format_valid"] for score in scores) / count
-                                      if count and len(scores) == count else None,
-        "null_question_count": null_count,
-        "correct_abstention_count": correct_abstentions,
-        "correct_abstention_rate": correct_abstentions / null_count
-                                   if null_count and null_graded == null_count else None,
-        "answerable_question_count": answerable_count,
-        "unnecessary_abstention_count": unnecessary_abstentions,
-        "unnecessary_abstention_rate": unnecessary_abstentions / answerable_count
-                                       if answerable_count and len(answerable_scores) == answerable_count else None,
+        "null_question_count": null_count, "answerable_question_count": count - null_count,
         "retrieval": {
-            "evidence_question_count": len(evidence_scores),
+            "evidence_question_count": sum(item["fact_coverage"] is not None for item in retrieval),
             "source_coverage": _mean(item["source_coverage"] for item in retrieval),
-            "evidence_text_coverage": _mean(item["evidence_text_coverage"] for item in retrieval),
-            "complete_evidence_rate": _mean(item["all_labelled_facts_retrieved"] for item in retrieval),
+            "fact_coverage": _mean(item["fact_coverage"] for item in retrieval),
             "timed_question_count": sum(item["retrieval_elapsed_seconds"] is not None for item in retrieval),
             "mean_retrieval_elapsed_seconds": _mean(item["retrieval_elapsed_seconds"] for item in retrieval),
         },
-        "citations": {
-            "judged_question_count": sum(score["judge"] is not None and score["judge"].get("status") == "completed"
-                                         for score in scores),
-            "integrity_question_count": len(citations),
-            "support_question_count": sum(item["support_rate"] is not None for item in citations),
-            "integrity_valid_rate": _mean(item["integrity_valid"] for item in citations),
-            "support_rate": _mean(item["support_rate"] for item in citations),
-            "supported_claim_coverage": _mean(item["supported_claim_coverage"] for item in citations),
-        },
+        "citation_integrity": {"assessed_question_count": sum(rate is not None for rate in citations),
+                               "rate": _mean(citations)},
     }
 
 
 def summarize_scores(scores: list[dict], references: list[dict]) -> dict:
-    """Report overall and per-kind results against all scheduled reference questions."""
+    """Produce overall and per-question-type results from the saved score records."""
     if len(scores) > len(references):
         raise ValueError("There are more scores than benchmark questions")
     kinds = Counter(reference["question_type"] for reference in references)

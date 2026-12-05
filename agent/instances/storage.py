@@ -114,6 +114,13 @@ def read_summary(database_path: Path) -> dict:
         return source_summary(database)
 
 
+def read_document_hashes(database_path: Path) -> set[str]:
+    """Read source identities without depending on internal IDs or ingestion order."""
+    with connect(database_path) as database:
+        return {document["document_sha256"] for document in
+                database.execute("SELECT document_sha256 FROM documents")}
+
+
 def get_or_add_document(database: sqlite3.Connection, document: dict) -> tuple[str, bool]:
     """Reuse a matching hash or insert a new document; return its ID and whether it is new."""
     existing = database.execute(

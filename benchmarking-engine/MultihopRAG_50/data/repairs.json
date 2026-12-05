@@ -1,0 +1,1593 @@
+{
+  "original_questions_sha256": "4921bb6a16900017ee664c86658e662c823f7555d47643768a352ff0862544fa",
+  "original_questions_canonical_sha256": "cea758fa3924161eb8d0e6398bb5d118647a057d1325c8dbbc7de866bb4e1ddc",
+  "source_revision": "71ac0d0bd1f951d2d6b70311f7d2ae404e1ffa82",
+  "scope": "Corrections applied directly to MultihopRAG_50; this file is a change record, not another benchmark or runtime data format.",
+  "changes": [
+    {
+      "question_index": 1,
+      "original_dataset_position": 1,
+      "before": {
+        "query": "Who is the individual associated with the cryptocurrency industry facing a criminal trial on fraud and conspiracy charges, as reported by both The Verge and TechCrunch, and is accused by prosecutors of committing fraud for personal gain?",
+        "answer": "Sam Bankman-Fried",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "The FTX trial is bigger than Sam Bankman-Fried",
+            "author": "Elizabeth Lopatto",
+            "url": "https://www.theverge.com/2023/9/28/23893269/ftx-sam-bankman-fried-trial-evidence-crypto",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-09-28T12:00:00+00:00",
+            "fact": "Before his fall, Bankman-Fried made himself out to be the Good Boy of crypto — the trustworthy face of a sometimes-shady industry."
+          },
+          {
+            "title": "SBF’s trial starts soon, but how did he — and FTX — get here?",
+            "author": "Jacquelyn Melinek",
+            "url": "https://techcrunch.com/2023/10/01/ftx-lawsuit-timeline/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-01T14:00:29+00:00",
+            "fact": "The highly anticipated criminal trial for Sam Bankman-Fried, former CEO of bankrupt crypto exchange FTX, started Tuesday to determine whether he’s guilty of seven counts of fraud and conspiracy."
+          },
+          {
+            "title": "Sam Altman backs teens’ startup, Google unveils the Pixel 8 and TikTok tests an ad-free tier",
+            "author": "Kyle Wiggers",
+            "url": "https://techcrunch.com/2023/10/07/sam-altman-backs-a-teens-startup-google-unveils-the-pixel-8-and-tiktok-tests-an-ad-free-tier/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-07T20:15:26+00:00",
+            "fact": "The prosecution painted Bankman-Fried as someone who knowingly committed fraud to achieve great wealth, power and influence, while the defense countered that the FTX founder acted in good faith, never meant to commit fraud or steal and basically got in over his head."
+          }
+        ]
+      },
+      "after": {
+        "query": "Who is the individual associated with the cryptocurrency industry facing a criminal trial on fraud and conspiracy charges, as reported by both The Verge and TechCrunch, and is accused by prosecutors of committing fraud for personal gain?",
+        "answer": "Sam Bankman-Fried",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "The FTX trial is bigger than Sam Bankman-Fried",
+            "author": "Elizabeth Lopatto",
+            "url": "https://www.theverge.com/2023/9/28/23893269/ftx-sam-bankman-fried-trial-evidence-crypto",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-09-28T12:00:00+00:00",
+            "fact": "Sam Bankman-Fried, the founder of failed cryptocurrency exchange FTX, is on trial for seven counts of wire fraud and conspiracy."
+          },
+          {
+            "title": "SBF’s trial starts soon, but how did he — and FTX — get here?",
+            "author": "Jacquelyn Melinek",
+            "url": "https://techcrunch.com/2023/10/01/ftx-lawsuit-timeline/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-01T14:00:29+00:00",
+            "fact": "The highly anticipated criminal trial for Sam Bankman-Fried, former CEO of bankrupt crypto exchange FTX, started Tuesday to determine whether he’s guilty of seven counts of fraud and conspiracy."
+          },
+          {
+            "title": "Sam Altman backs teens’ startup, Google unveils the Pixel 8 and TikTok tests an ad-free tier",
+            "author": "Kyle Wiggers",
+            "url": "https://techcrunch.com/2023/10/07/sam-altman-backs-a-teens-startup-google-unveils-the-pixel-8-and-tiktok-tests-an-ad-free-tier/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-07T20:15:26+00:00",
+            "fact": "The prosecution painted Bankman-Fried as someone who knowingly committed fraud to achieve great wealth, power and influence, while the defense countered that the FTX founder acted in good faith, never meant to commit fraud or steal and basically got in over his head."
+          }
+        ]
+      },
+      "reasons": [
+        "Target the Verge fraud/conspiracy-trial condition rather than a reputation-only quote."
+      ]
+    },
+    {
+      "question_index": 2,
+      "original_dataset_position": 2,
+      "before": {
+        "query": "Which individual is implicated in both inflating the value of a Manhattan apartment to a figure not yet achieved in New York City's real estate history, according to 'Fortune', and is also accused of adjusting this apartment's valuation to compensate for a loss in another asset's worth, as reported by 'The Age'?",
+        "answer": "Donald Trump",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "Donald Trump defrauded banks with 'fantasy' to build his real estate empire, judge rules in a major repudiation against the former president",
+            "author": "Michael R. Sisak, The Associated Press",
+            "url": "https://fortune.com/2023/09/26/donald-trump-fraud-banks-insurers-real-estate-judge-new-york/",
+            "source": "Fortune",
+            "category": "business",
+            "published_at": "2023-09-26T21:11:15+00:00",
+            "fact": "No apartment in New York City has ever sold for close to that amount, James said."
+          },
+          {
+            "title": "The $777 million surprise: Donald Trump is getting richer",
+            "author": "Tom Maloney",
+            "url": "https://www.theage.com.au/business/companies/the-777-million-surprise-donald-trump-is-getting-richer-20231108-p5eicf.html?ref=rss&utm_medium=rss&utm_source=rss_business",
+            "source": "The Age",
+            "category": "business",
+            "published_at": "2023-11-07T22:22:05+00:00",
+            "fact": "The prosecution argues that was to mask a drop in the value of one of his other properties."
+          }
+        ]
+      },
+      "after": {
+        "query": "Which individual is implicated in both inflating the value of a Manhattan apartment to a figure not yet achieved in New York City's real estate history, according to 'Fortune', and is also accused of adjusting this apartment's valuation to compensate for a loss in another asset's worth, as reported by 'The Age'?",
+        "answer": "Donald Trump",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "Donald Trump defrauded banks with 'fantasy' to build his real estate empire, judge rules in a major repudiation against the former president",
+            "author": "Michael R. Sisak, The Associated Press",
+            "url": "https://fortune.com/2023/09/26/donald-trump-fraud-banks-insurers-real-estate-judge-new-york/",
+            "source": "Fortune",
+            "category": "business",
+            "published_at": "2023-09-26T21:11:15+00:00",
+            "fact": "Among the allegations were that Trump claimed his Trump Tower apartment in Manhattan — a three-story penthouse replete with gold-plated fixtures — was nearly three times its actual size and valued the property at $327 million. No apartment in New York City has ever sold for close to that amount, James said."
+          },
+          {
+            "title": "The $777 million surprise: Donald Trump is getting richer",
+            "author": "Tom Maloney",
+            "url": "https://www.theage.com.au/business/companies/the-777-million-surprise-donald-trump-is-getting-richer-20231108-p5eicf.html?ref=rss&utm_medium=rss&utm_source=rss_business",
+            "source": "The Age",
+            "category": "business",
+            "published_at": "2023-11-07T22:22:05+00:00",
+            "fact": "Between 2014 and 2015, Trump increased the value of the apartment to $US327 million from $US200 million. The prosecution argues that was to mask a drop in the value of one of his other properties."
+          }
+        ]
+      },
+      "reasons": [
+        "Include the apartment valuation antecedent for the record-price allegation.",
+        "Include the valuation adjustment whose alleged motive is asked."
+      ]
+    },
+    {
+      "question_index": 5,
+      "original_dataset_position": 16,
+      "before": {
+        "query": "Which entity is currently engaged with Amazon to address competition concerns, facilitating dialogue with consumer groups against Meta, deploying staff within its AI Office for future regulations, and has previously focused on illegal content and disinformation issues related to the Israel-Hamas war, as reported by TechCrunch?",
+        "answer": "European Commission",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "Amazon’s iRobot purchase sucks up formal competition concerns in EU",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/11/27/eu-amazon-irobot-statement-of-objections/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-27T23:29:10+00:00",
+            "fact": "We continue to work through the process with the European Commission and are focused on addressing its questions and any identified concerns at this stage."
+          },
+          {
+            "title": "European consumer groups band together to fight Meta’s self-serving ad-free sub — branding it ‘unfair’ and ‘illegal’",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/11/29/beuc-cpc-meta-complaint/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-30T05:00:57+00:00",
+            "fact": "The process also loops in the European Commission to help facilitate dialogue, assess issues and bring pressure to bear on unfair practices."
+          },
+          {
+            "title": "EU says incoming rules for general purpose AIs can evolve over time",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/12/11/eu-ai-act-gpai-rules-evolve/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-11T17:57:55+00:00",
+            "fact": "And some of these staff will also be deployed within the European Commission,” they added."
+          },
+          {
+            "title": "Elon Musk’s X faces first DSA probe in EU over illegal content risks, moderation, transparency and deceptive UX design",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/12/18/x-dsa-probe/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-18T13:04:56+00:00",
+            "fact": "Its earlier actions were focused on concerns about the spread of illegal content and disinformation related to the Israel-Hamas war."
+          }
+        ]
+      },
+      "after": {
+        "query": "Which entity was reported by TechCrunch as working with Amazon to address competition concerns, facilitating dialogue in the consumer-protection process concerning Meta, planning staffing for a future AI Office, and having earlier acted on illegal-content and disinformation risks related to the Israel–Hamas war?",
+        "answer": "European Commission",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "Amazon’s iRobot purchase sucks up formal competition concerns in EU",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/11/27/eu-amazon-irobot-statement-of-objections/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-27T23:29:10+00:00",
+            "fact": "Amazon was contacted for a response to the EU’s statement of objections. A company spokesperson sent us this statement in which it claims iRobot faces “intense competition” from other RVC suppliers:\n\nWe continue to work through the process with the European Commission and are focused on addressing its questions and any identified concerns at this stage."
+          },
+          {
+            "title": "European consumer groups band together to fight Meta’s self-serving ad-free sub — branding it ‘unfair’ and ‘illegal’",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/11/29/beuc-cpc-meta-complaint/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-30T05:00:57+00:00",
+            "fact": "The process also loops in the European Commission to help facilitate dialogue, assess issues and bring pressure to bear on unfair practices."
+          },
+          {
+            "title": "EU says incoming rules for general purpose AIs can evolve over time",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/12/11/eu-ai-act-gpai-rules-evolve/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-11T17:57:55+00:00",
+            "fact": "Asked about resourcing for the AI Office, a Commission official said it will be decided in the future by the EU’s executive taking “an appropriate and official decision”. “The idea is that we can create a dedicated budget line for the Office and that we will be able also to recruit the national experts from Member States if we wish to on top of contractual agents and on top of permanent staff. And some of these staff will also be deployed within the European Commission,” they added."
+          },
+          {
+            "title": "Elon Musk’s X faces first DSA probe in EU over illegal content risks, moderation, transparency and deceptive UX design",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/12/18/x-dsa-probe/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-18T13:04:56+00:00",
+            "fact": "The opening of a formal DSA investigation on X comes hard on the heels of a complaint against X’s adtech by privacy rights group, noyb — although today’s formal proceeding is unlikely to be directly linked as the Commission has been probing the platform for months via a flurry of requests for information. Its earlier actions were focused on concerns about the spread of illegal content and disinformation related to the Israel-Hamas war."
+          }
+        ]
+      },
+      "reasons": [
+        "Include the AI Office staffing context and its explicitly future, undecided status.",
+        "Resolve the Commission antecedent for earlier requests concerning X.",
+        "Preserve the source distinction between future plans, conditional commentary, and dated historical events.",
+        "Include the Amazon-spokesperson antecedent so the quoted company statement is explicitly attributed, consistently in both cases."
+      ]
+    },
+    {
+      "question_index": 8,
+      "original_dataset_position": 90,
+      "before": {
+        "query": "Does the 'Live Science: The Most Interesting Articles' article on the impact of warmer water on aquatic organisms' metabolism and oxygen consumption agree with the 'Live Science: The Most Interesting Articles' article on organisms during the Permian-Triassic boundary regarding the effects of temperature and oxygen levels on organism health, or do they present differing outcomes?",
+        "answer": "Agree",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "'We know far more about the deep ocean than the moon or Mars,' says explorer Jon Copley",
+            "author": "sascha.pare@futurenet.com (Sascha Pare)",
+            "url": "https://www.livescience.com/planet-earth/rivers-oceans/we-know-far-more-about-the-deep-ocean-than-the-moon-or-mars-says-explorer-jon-copley",
+            "source": "Live Science: The Most Interesting Articles",
+            "category": "science",
+            "published_at": "2023-09-28T11:01:16+00:00",
+            "fact": "When water is warmer, the metabolism of things living in the water runs faster and they use up oxygen more quickly, so that makes the problem even worse."
+          },
+          {
+            "title": "'They seemed primed to take over': How the Great Dying doomed the 'beast tooth' and set the stage for the dawn of the dinosaurs",
+            "author": null,
+            "url": "https://www.livescience.com/animals/extinct-species/they-seemed-primed-to-take-over-how-the-great-dying-doomed-the-beast-tooth-and-set-the-stage-for-the-dawn-of-the-dinosaurs",
+            "source": "Live Science: The Most Interesting Articles",
+            "category": "science",
+            "published_at": "2023-10-01T08:00:25+00:00",
+            "fact": "The combination of greenhouse warming and low oxygen would have led to widespread hypoxia — a state where organisms simply cannot take in enough oxygen to support metabolism."
+          }
+        ]
+      },
+      "after": {
+        "query": "Does the 'Live Science: The Most Interesting Articles' article on the impact of warmer water on aquatic organisms' metabolism and oxygen consumption agree with the 'Live Science: The Most Interesting Articles' article on organisms during the Permian-Triassic boundary regarding the effects of temperature and oxygen levels on organism health, or do they present differing outcomes?",
+        "answer": "Agree",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "'We know far more about the deep ocean than the moon or Mars,' says explorer Jon Copley",
+            "author": "sascha.pare@futurenet.com (Sascha Pare)",
+            "url": "https://www.livescience.com/planet-earth/rivers-oceans/we-know-far-more-about-the-deep-ocean-than-the-moon-or-mars-says-explorer-jon-copley",
+            "source": "Live Science: The Most Interesting Articles",
+            "category": "science",
+            "published_at": "2023-09-28T11:01:16+00:00",
+            "fact": "As a result of climate change, the ocean is getting warmer and that means it can't carry as much dissolved oxygen . When water is warmer, the metabolism of things living in the water runs faster and they use up oxygen more quickly, so that makes the problem even worse."
+          },
+          {
+            "title": "'They seemed primed to take over': How the Great Dying doomed the 'beast tooth' and set the stage for the dawn of the dinosaurs",
+            "author": null,
+            "url": "https://www.livescience.com/animals/extinct-species/they-seemed-primed-to-take-over-how-the-great-dying-doomed-the-beast-tooth-and-set-the-stage-for-the-dawn-of-the-dinosaurs",
+            "source": "Live Science: The Most Interesting Articles",
+            "category": "science",
+            "published_at": "2023-10-01T08:00:25+00:00",
+            "fact": "The combination of greenhouse warming and low oxygen would have led to widespread hypoxia — a state where organisms simply cannot take in enough oxygen to support metabolism."
+          }
+        ]
+      },
+      "reasons": [
+        "Include both lower oxygen availability and increased organism oxygen demand."
+      ]
+    },
+    {
+      "question_index": 9,
+      "original_dataset_position": 136,
+      "before": {
+        "query": "Which global cryptocurrency exchange, reported by both TechCrunch and CNBC as the largest of its kind within 180 days of its June 2017 launch, withdrew a multi-billion dollar equivalent in assets from FTX and is still operational despite its CEO agreeing to step down following legal challenges?",
+        "answer": "Binance",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "SBF’s trial starts soon, but how did he — and FTX — get here?",
+            "author": "Jacquelyn Melinek",
+            "url": "https://techcrunch.com/2023/10/01/ftx-lawsuit-timeline/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-01T14:00:29+00:00",
+            "fact": "Around the same time it was exposed, the world’s largest crypto exchange, Binance, started pulling out its remaining $2.1 billion equivalent of cash in BUSD and FTT."
+          },
+          {
+            "title": "Binance to pay $4.3B in fines and CEO ‘CZ’ to step down, plead guilty to anti-money laundering charges",
+            "author": "Jacquelyn Melinek",
+            "url": "https://techcrunch.com/2023/11/21/binance-to-pay-4-3b-in-fines-and-ceo-cz-to-step-down-plead-guilty-to-anti-money-laundering-charges/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-21T17:34:32+00:00",
+            "fact": "Binance launched in June 2017 and within 180 days became the largest crypto exchange in the world."
+          },
+          {
+            "title": "Coinbase rallies more than 60% in same month that FTX and Binance founders brace for prison",
+            "author": null,
+            "url": "https://www.cnbc.com/2023/11/30/coinbase-jumps-in-november-as-ftx-binance-founders-brace-for-prison.html",
+            "source": "Cnbc | World Business News Leader",
+            "category": "business",
+            "published_at": "2023-11-30T21:08:00+00:00",
+            "fact": "Unlike FTX, which filed for bankruptcy in late 2022, Binance is still standing, though now without Zhao, who agreed to step down as CEO as part of the plea deal."
+          }
+        ]
+      },
+      "after": {
+        "query": "Which global cryptocurrency exchange was described by TechCrunch as becoming the world's largest within 180 days of its June 2017 launch and withdrawing a $2.1 billion-equivalent BUSD/FTT position linked to FTX, and by CNBC as still operating after its CEO agreed to step down?",
+        "answer": "Binance",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "SBF’s trial starts soon, but how did he — and FTX — get here?",
+            "author": "Jacquelyn Melinek",
+            "url": "https://techcrunch.com/2023/10/01/ftx-lawsuit-timeline/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-01T14:00:29+00:00",
+            "fact": "Around the same time it was exposed, the world’s largest crypto exchange, Binance, started pulling out its remaining $2.1 billion equivalent of cash in BUSD and FTT. (It had an equity position in FTX from 2019 to 2021.) This essentially triggered a bank run on FTX."
+          },
+          {
+            "title": "Binance to pay $4.3B in fines and CEO ‘CZ’ to step down, plead guilty to anti-money laundering charges",
+            "author": "Jacquelyn Melinek",
+            "url": "https://techcrunch.com/2023/11/21/binance-to-pay-4-3b-in-fines-and-ceo-cz-to-step-down-plead-guilty-to-anti-money-laundering-charges/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-21T17:34:32+00:00",
+            "fact": "Binance launched in June 2017 and within 180 days became the largest crypto exchange in the world."
+          },
+          {
+            "title": "Coinbase rallies more than 60% in same month that FTX and Binance founders brace for prison",
+            "author": null,
+            "url": "https://www.cnbc.com/2023/11/30/coinbase-jumps-in-november-as-ftx-binance-founders-brace-for-prison.html",
+            "source": "Cnbc | World Business News Leader",
+            "category": "business",
+            "published_at": "2023-11-30T21:08:00+00:00",
+            "fact": "Unlike FTX, which filed for bankruptcy in late 2022, Binance is still standing, though now without Zhao, who agreed to step down as CEO as part of the plea deal."
+          }
+        ]
+      },
+      "reasons": [
+        "Explicitly connect the withdrawn position with FTX.",
+        "Attribute the launch/withdrawal history to TechCrunch and the continuing-operation report to CNBC."
+      ]
+    },
+    {
+      "question_index": 10,
+      "original_dataset_position": 166,
+      "before": {
+        "query": "What is the common term for the entities that may change their betting lines based on news or sentiment about a team's chances, can refund bets for weather-suspended games depending on their rules, profit from odds and lines regardless of the outcomes, and adjust NBA Rookie of the Year betting lines according to the information they gather, as reported by Sporting News?",
+        "answer": "Sportsbooks",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "Point Spread Betting - What is a Point Spread Bet?",
+            "author": "Sam Eggleston",
+            "url": "https://www.sportingnews.com/us/betting/news/spread-betting/c740afa218dca67d75929ee4",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-11-01T22:50:52+00:00",
+            "fact": "If a piece of news or a prevailing sentiment starts to gain traction about a particular team's increased chances of winning, this can influence how people bet, leading sportsbooks to adjust their lines accordingly."
+          },
+          {
+            "title": "MLB Betting Sites & Apps - The Best Baseball Sportsbooks 2023",
+            "author": "Sam Eggleston",
+            "url": "https://www.sportingnews.com/us/betting/news/mlb-betting-sites/90537abdc639ffc5d57a8c1b",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-10-24T22:32:27+00:00",
+            "fact": "These delays may lead to bets being refunded depending on the circumstances and the specific rules of your sportsbook."
+          },
+          {
+            "title": "Line Shopping in Sports Betting - How to Find the Best Odds",
+            "author": "Martin Derbyshire",
+            "url": "https://www.sportingnews.com/us/betting/news/line-shopping/0f917db9336b2772ba044571",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-11-06T22:21:05+00:00",
+            "fact": "That allows sportsbooks to earn the profit built into the odds and lines without worrying about which side wins."
+          },
+          {
+            "title": "NBA Rookie of the Year Odds - Wembanyama the early favorite",
+            "author": "Sam Eggleston",
+            "url": "https://www.sportingnews.com/us/betting/news/nba-roty-odds/7af3a635d324b28ff4c554fd",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-10-04T22:54:23+00:00",
+            "fact": "But sportsbooks are also gathering this information, and they begin to tighten the NBA Rookie of the Year lines in response."
+          }
+        ]
+      },
+      "after": {
+        "query": "What is the common term for the entities that may change their betting lines based on news or sentiment about a team's chances, can refund bets for weather-suspended games depending on their rules, profit from odds and lines regardless of the outcomes, and adjust NBA Rookie of the Year betting lines according to the information they gather, as reported by Sporting News?",
+        "answer": "Sportsbooks",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "Point Spread Betting - What is a Point Spread Bet?",
+            "author": "Sam Eggleston",
+            "url": "https://www.sportingnews.com/us/betting/news/spread-betting/c740afa218dca67d75929ee4",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-11-01T22:50:52+00:00",
+            "fact": "If a piece of news or a prevailing sentiment starts to gain traction about a particular team's increased chances of winning, this can influence how people bet, leading sportsbooks to adjust their lines accordingly."
+          },
+          {
+            "title": "MLB Betting Sites & Apps - The Best Baseball Sportsbooks 2023",
+            "author": "Sam Eggleston",
+            "url": "https://www.sportingnews.com/us/betting/news/mlb-betting-sites/90537abdc639ffc5d57a8c1b",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-10-24T22:32:27+00:00",
+            "fact": "Another rule many sportsbooks follow for baseball bets is weather-related, such as if a game is suspended due to rain or other weather conditions. These delays may lead to bets being refunded depending on the circumstances and the specific rules of your sportsbook."
+          },
+          {
+            "title": "Line Shopping in Sports Betting - How to Find the Best Odds",
+            "author": "Martin Derbyshire",
+            "url": "https://www.sportingnews.com/us/betting/news/line-shopping/0f917db9336b2772ba044571",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-11-06T22:21:05+00:00",
+            "fact": "That allows sportsbooks to earn the profit built into the odds and lines without worrying about which side wins."
+          },
+          {
+            "title": "NBA Rookie of the Year Odds - Wembanyama the early favorite",
+            "author": "Sam Eggleston",
+            "url": "https://www.sportingnews.com/us/betting/news/nba-roty-odds/7af3a635d324b28ff4c554fd",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-10-04T22:54:23+00:00",
+            "fact": "But sportsbooks are also gathering this information, and they begin to tighten the NBA Rookie of the Year lines in response."
+          }
+        ]
+      },
+      "reasons": [
+        "Include the weather/suspension antecedent for potential refunds."
+      ]
+    },
+    {
+      "question_index": 13,
+      "original_dataset_position": 245,
+      "before": {
+        "query": "Does the Sporting News article rank Tyreek Hill as the top wide receiver for Week 14, aligning with his leading receiver status mentioned in the same source, while the CBSSports.com article focuses on his challenge to average a certain number of yards per game to fail to reach a seasonal goal, and the second Sporting News piece discusses the difficulty of achieving a specific receiving yards milestone due to upcoming opponents' defenses?",
+        "answer": "no",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "Fantasy Football WR PPR Rankings Week 14: Who to start, best sleepers at wide receiver",
+            "author": "Nick Musial",
+            "url": "https://www.sportingnews.com/us/fantasy/news/fantasy-football-wr-ppr-rankings-week-14-wide-receiver/61c46f5567ecacb64e039100",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-12-07T22:11:00+00:00",
+            "fact": "The league's leading receiver, Tyreek Hill (vs. Titans in Week 14), stands as the unquestioned WR1 for Week 14 after torching the Commanders to the tune of five catches, 157 yards, and two TDs."
+          },
+          {
+            "title": "Fantasy Football Week 16 Wide Receiver Preview: Waiver adds, DFS plays, and more",
+            "author": "Heath Cummings",
+            "url": "https://www.cbssports.com/fantasy/football/news/fantasy-football-week-16-wide-receiver-preview-waiver-adds-dfs-plays-and-more/",
+            "source": "CBSSports.com",
+            "category": "sports",
+            "published_at": "2023-12-19T20:51:32+00:00",
+            "fact": "152.67 -- After missing last week's game, Tyreek Hill now needs to average almost 153 yards per game in his final three to reach his stated goal of 2,000 receiving yards this season."
+          },
+          {
+            "title": "NFL awards odds: Six longshots bettors should consider for MVP, OPOY, DPOY and more",
+            "author": "Travis Pulver",
+            "url": "https://www.sportingnews.com/us/betting/news/nfl-awards-odds-longshots-mvp-opoy-dpoy/ed7dc8b5ba19eb3e71c53349",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-12-05T20:45:25+00:00",
+            "fact": "Of Miami's five remaining opponents, four have pass defenses ranked in the league's top eight."
+          }
+        ]
+      },
+      "after": {
+        "query": "Does the Sporting News article rank Tyreek Hill as the top wide receiver for Week 14, aligning with his leading receiver status mentioned in the same source, while the CBSSports.com article focuses on his challenge to average a certain number of yards per game to fail to reach a seasonal goal, and the second Sporting News piece discusses the difficulty of achieving a specific receiving yards milestone due to upcoming opponents' defenses?",
+        "answer": "no",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "Fantasy Football WR PPR Rankings Week 14: Who to start, best sleepers at wide receiver",
+            "author": "Nick Musial",
+            "url": "https://www.sportingnews.com/us/fantasy/news/fantasy-football-wr-ppr-rankings-week-14-wide-receiver/61c46f5567ecacb64e039100",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-12-07T22:11:00+00:00",
+            "fact": "The league's leading receiver, Tyreek Hill (vs. Titans in Week 14), stands as the unquestioned WR1 for Week 14 after torching the Commanders to the tune of five catches, 157 yards, and two TDs."
+          },
+          {
+            "title": "Fantasy Football Week 16 Wide Receiver Preview: Waiver adds, DFS plays, and more",
+            "author": "Heath Cummings",
+            "url": "https://www.cbssports.com/fantasy/football/news/fantasy-football-week-16-wide-receiver-preview-waiver-adds-dfs-plays-and-more/",
+            "source": "CBSSports.com",
+            "category": "sports",
+            "published_at": "2023-12-19T20:51:32+00:00",
+            "fact": "152.67 -- After missing last week's game, Tyreek Hill now needs to average almost 153 yards per game in his final three to reach his stated goal of 2,000 receiving yards this season."
+          },
+          {
+            "title": "NFL awards odds: Six longshots bettors should consider for MVP, OPOY, DPOY and more",
+            "author": "Travis Pulver",
+            "url": "https://www.sportingnews.com/us/betting/news/nfl-awards-odds-longshots-mvp-opoy-dpoy/ed7dc8b5ba19eb3e71c53349",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-12-05T20:45:25+00:00",
+            "fact": "There's a good reason why Tyreek Hill is such a heavy favorite to win OPOY. The Dolphins wide receiver is on track to become the first player with 2,000-plus receiving yards in a single season.\n\nBut there is a solid chance he does not hit that mark. Of Miami's five remaining opponents, four have pass defenses ranked in the league's top eight."
+          }
+        ]
+      },
+      "reasons": [
+        "Connect the defensive schedule to Hill, Miami and the 2,000-yard goal; preserve intentional negative wording."
+      ]
+    },
+    {
+      "question_index": 14,
+      "original_dataset_position": 267,
+      "before": {
+        "query": "Which company is at the center of an antitrust lawsuit, as reported by The Verge and TechCrunch, where it is accused of engaging in anticompetitive behavior within the app distribution and payment processing markets, and has also been portrayed as spending billions to maintain its default search engine status while allegedly harming news publishers' bottom lines through content and revenue siphoning?",
+        "answer": "Google",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "The Epic v. Google trial may come down to simple v. complicated",
+            "author": "Sean Hollister",
+            "url": "https://www.theverge.com/2023/11/7/23949849/epic-google-trial-day-one-recap-summary",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-11-07T15:00:40+00:00",
+            "fact": "But while this will probably come up later in the trial, Epic chose to focus more on simply painting Google as the bad guy on day one."
+          },
+          {
+            "title": "5 things we learned so far about the Google antitrust case",
+            "author": "Rebecca Bellan",
+            "url": "https://techcrunch.com/2023/10/30/5-things-we-learned-so-far-about-the-google-antitrust-case/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-31T02:30:32+00:00",
+            "fact": "Monday’s trial hearing revealed plenty of juicy tidbits, including the $26.3 billion Google spent making itself the default search engine across platforms in 2021, how Google tried to take it further and have Chrome preinstalled on iPhones and more."
+          },
+          {
+            "title": "What to know about Fortnite maker Epic Games’ antitrust battle with Google, starting today",
+            "author": "Sarah Perez",
+            "url": "https://techcrunch.com/2023/11/06/what-to-know-about-fortnite-maker-epic-games-antitrust-battle-with-google-starting-today/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-06T16:47:11+00:00",
+            "fact": "It will attempt to argue that Google restrains competition within two separate markets, including the distribution of apps to Android users and the market for payment processing solutions for content inside Android apps."
+          },
+          {
+            "title": "News publisher files class action antitrust suit against Google, citing AI’s harms to their bottom line",
+            "author": "Sarah Perez",
+            "url": "https://techcrunch.com/2023/12/15/news-publisher-files-class-action-antitrust-suit-against-google-citing-ais-harms-to-their-bottom-line/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-15T17:56:02+00:00",
+            "fact": "The case, filed by Arkansas-based publisher Helena World Chronicle, argues that Google “siphons off” news publishers’ content, their readers and ad revenue through anticompetitive means."
+          }
+        ]
+      },
+      "after": {
+        "query": "Which company is at the center of an antitrust lawsuit, as reported by The Verge and TechCrunch, where it is accused of engaging in anticompetitive behavior within the app distribution and payment processing markets, and has also been portrayed as spending billions to maintain its default search engine status while allegedly harming news publishers' bottom lines through content and revenue siphoning?",
+        "answer": "Google",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "The Epic v. Google trial may come down to simple v. complicated",
+            "author": "Sean Hollister",
+            "url": "https://www.theverge.com/2023/11/7/23949849/epic-google-trial-day-one-recap-summary",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-11-07T15:00:40+00:00",
+            "fact": "The upshot for consumers, Epic’s earlier legal filings have suggested, is that we pay higher prices for apps than we would if there were more competition and / or lower app store and payment processing fees. But while this will probably come up later in the trial, Epic chose to focus more on simply painting Google as the bad guy on day one."
+          },
+          {
+            "title": "5 things we learned so far about the Google antitrust case",
+            "author": "Rebecca Bellan",
+            "url": "https://techcrunch.com/2023/10/30/5-things-we-learned-so-far-about-the-google-antitrust-case/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-31T02:30:32+00:00",
+            "fact": "Monday’s trial hearing revealed plenty of juicy tidbits, including the $26.3 billion Google spent making itself the default search engine across platforms in 2021, how Google tried to take it further and have Chrome preinstalled on iPhones and more."
+          },
+          {
+            "title": "What to know about Fortnite maker Epic Games’ antitrust battle with Google, starting today",
+            "author": "Sarah Perez",
+            "url": "https://techcrunch.com/2023/11/06/what-to-know-about-fortnite-maker-epic-games-antitrust-battle-with-google-starting-today/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-06T16:47:11+00:00",
+            "fact": "It will attempt to argue that Google restrains competition within two separate markets, including the distribution of apps to Android users and the market for payment processing solutions for content inside Android apps."
+          },
+          {
+            "title": "News publisher files class action antitrust suit against Google, citing AI’s harms to their bottom line",
+            "author": "Sarah Perez",
+            "url": "https://techcrunch.com/2023/12/15/news-publisher-files-class-action-antitrust-suit-against-google-citing-ais-harms-to-their-bottom-line/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-15T17:56:02+00:00",
+            "fact": "The case, filed by Arkansas-based publisher Helena World Chronicle, argues that Google “siphons off” news publishers’ content, their readers and ad revenue through anticompetitive means."
+          }
+        ]
+      },
+      "reasons": [
+        "Target app competition and app-store/payment-processing fees rather than generic litigation rhetoric."
+      ]
+    },
+    {
+      "question_index": 17,
+      "original_dataset_position": 313,
+      "before": {
+        "query": "Does the CBSSports.com article claim that Caesars Sportsbook offers a different new customer bonus bet amount than the Sporting News article claims Caesars Sportsbook is expected to offer to new sign-ups in Vermont?",
+        "answer": "no",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "2023 Kentucky online sports betting sites: Best legal sportsbooks, promos, bonuses, mobile apps, how to bet",
+            "author": "CBS Sports Staff",
+            "url": "https://www.cbssports.com/general/news/2023-kentucky-online-sports-betting-sites-best-legal-sportsbooks-promos-bonuses-mobile-apps-how-to-bet/",
+            "source": "CBSSports.com",
+            "category": "sports",
+            "published_at": "2023-10-13T21:17:17+00:00",
+            "fact": "New customers can get up to $1000 in bonus bets if they lose their first bet."
+          },
+          {
+            "title": "Vermont Sportsbook Promos and Sports Betting Launch News",
+            "author": "Martin Harris",
+            "url": "https://www.sportingnews.com/us/betting/news/vermont-sportsbook-promos/b4779ea9b7172cc57a201b0f",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-09-26T22:53:28+00:00",
+            "fact": "We expect Caesars to offer the same offer in VT is has elsewhere, with new sign-ups eligible to receive up to a $1,000 Bonus Bet if their first bet loses."
+          }
+        ]
+      },
+      "after": {
+        "query": "Does the CBSSports.com article claim that Caesars Sportsbook offers a different new customer bonus bet amount than the Sporting News article claims Caesars Sportsbook is expected to offer to new sign-ups in Vermont?",
+        "answer": "no",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "2023 Kentucky online sports betting sites: Best legal sportsbooks, promos, bonuses, mobile apps, how to bet",
+            "author": "CBS Sports Staff",
+            "url": "https://www.cbssports.com/general/news/2023-kentucky-online-sports-betting-sites-best-legal-sportsbooks-promos-bonuses-mobile-apps-how-to-bet/",
+            "source": "CBSSports.com",
+            "category": "sports",
+            "published_at": "2023-10-13T21:17:17+00:00",
+            "fact": "5. Caesars Sportsbook: Similar to MGM, the rewards program is what Caesars is most known for in that customers can redeem their wagering credits for use at Caesars properties. New customers can get up to $1000 in bonus bets if they lose their first bet."
+          },
+          {
+            "title": "Vermont Sportsbook Promos and Sports Betting Launch News",
+            "author": "Martin Harris",
+            "url": "https://www.sportingnews.com/us/betting/news/vermont-sportsbook-promos/b4779ea9b7172cc57a201b0f",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-09-26T22:53:28+00:00",
+            "fact": "We expect Caesars to offer the same offer in VT is has elsewhere, with new sign-ups eligible to receive up to a $1,000 Bonus Bet if their first bet loses."
+          }
+        ]
+      },
+      "reasons": [
+        "Identify Caesars in the multi-sportsbook article."
+      ]
+    },
+    {
+      "question_index": 20,
+      "original_dataset_position": 336,
+      "before": {
+        "query": "Which football club, recently discussed in articles by The New York Times, The Guardian, and Sky Sports, experienced a home defeat in the Premier League, has a player named Reece James who may undergo a late fitness check, and is expanding its U.S. presence under Todd Boehly's co-ownership?",
+        "answer": "Chelsea",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "How U.S. Women’s Soccer Team Lured Emma Hayes Away From Chelsea",
+            "author": "The New York Times",
+            "url": "https://theathletic.com/5061878/2023/11/14/uswnt-emma-hayes-hire-chelsea/",
+            "source": "The New York Times",
+            "category": "sports",
+            "published_at": "2023-11-15T21:40:47+00:00",
+            "fact": "Under American Todd Boehly’s co-ownership, expanding Chelsea’s profile and reach in the U.S. would make sense, especially with USWNT internationals Catarina Macario and Mia Fishel playing their club football there — and CBS Sports holding WSL rights."
+          },
+          {
+            "title": "Pochettino looks past James mistake and stakes future on his ‘Chelsea DNA’",
+            "author": "David Hytner",
+            "url": "https://www.theguardian.com/football/2023/oct/20/pochettino-reece-james-mistake-future-chelsea-dna-arsenal",
+            "source": "The Guardian",
+            "category": "sports",
+            "published_at": "2023-10-20T21:30:28+00:00",
+            "fact": "It was 24 September, Chelsea’s second home Premier League defeat on the spin after the one against Nottingham Forest and they were booed off again."
+          },
+          {
+            "title": "Arteta reveals Pochettino influence on his career | Poch: He is family",
+            "author": null,
+            "url": "https://www.skysports.com/football/news/11095/12988292/chelsea-vs-arsenal-mauricio-pochettino-and-mikel-arteta-on-their-close-connection-since-psg-playing-days-ahead-of-london-derby",
+            "source": "Sky Sports",
+            "category": "sports",
+            "published_at": "2023-10-20T21:30:00+00:00",
+            "fact": "Late checks will be made on the fitness of Reece James, Axel Disasi and Nicolas Jackson, while Benoit Badiashile could return from a long-term injury."
+          }
+        ]
+      },
+      "after": {
+        "query": "Which football club, discussed in articles by The New York Times, The Guardian, and Sky Sports, experienced a home Premier League defeat, had Reece James facing a late fitness check, and was described as a club whose U.S. profile and reach could sensibly expand under Todd Boehly's co-ownership?",
+        "answer": "Chelsea",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "How U.S. Women’s Soccer Team Lured Emma Hayes Away From Chelsea",
+            "author": "The New York Times",
+            "url": "https://theathletic.com/5061878/2023/11/14/uswnt-emma-hayes-hire-chelsea/",
+            "source": "The New York Times",
+            "category": "sports",
+            "published_at": "2023-11-15T21:40:47+00:00",
+            "fact": "Under American Todd Boehly’s co-ownership, expanding Chelsea’s profile and reach in the U.S. would make sense, especially with USWNT internationals Catarina Macario and Mia Fishel playing their club football there — and CBS Sports holding WSL rights."
+          },
+          {
+            "title": "Pochettino looks past James mistake and stakes future on his ‘Chelsea DNA’",
+            "author": "David Hytner",
+            "url": "https://www.theguardian.com/football/2023/oct/20/pochettino-reece-james-mistake-future-chelsea-dna-arsenal",
+            "source": "The Guardian",
+            "category": "sports",
+            "published_at": "2023-10-20T21:30:28+00:00",
+            "fact": "It was 24 September, Chelsea’s second home Premier League defeat on the spin after the one against Nottingham Forest and they were booed off again."
+          },
+          {
+            "title": "Arteta reveals Pochettino influence on his career | Poch: He is family",
+            "author": null,
+            "url": "https://www.skysports.com/football/news/11095/12988292/chelsea-vs-arsenal-mauricio-pochettino-and-mikel-arteta-on-their-close-connection-since-psg-playing-days-ahead-of-london-derby",
+            "source": "Sky Sports",
+            "category": "sports",
+            "published_at": "2023-10-20T21:30:00+00:00",
+            "fact": "Armando Broja will miss Chelsea's game against Arsenal due to \"irritation\" in his knee. Late checks will be made on the fitness of Reece James, Axel Disasi and Nicolas Jackson, while Benoit Badiashile could return from a long-term injury."
+          }
+        ]
+      },
+      "reasons": [
+        "Identify Chelsea explicitly in the fitness-check passage.",
+        "Preserve the source distinction between future plans, conditional commentary, and dated historical events."
+      ]
+    },
+    {
+      "question_index": 21,
+      "original_dataset_position": 386,
+      "before": {
+        "query": "Did the 'Sporting News' report on Brock Purdy's performance before or after highlighting the New Orleans' comeback with two fourth quarter touchdowns in the NFL games?",
+        "answer": "Before",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "Jaguars vs. Saints live score, updates, highlights from NFL 'Thursday Night Football' game",
+            "author": "Bryan Murphy",
+            "url": "https://www.sportingnews.com/us/nfl/news/jaguars-saints-live-score-highlights-thursday-night-football/f1a6cc7fef54c6696ee03009",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-10-19T22:00:04+00:00",
+            "fact": "It led to two fourth quarter touchdowns by New Orleans that tied the game with less than six minutes to go, and the momentum had fully shifted at Caesers SuperDome to the home side."
+          },
+          {
+            "title": "Cowboys vs. 49ers live score, updates, highlights from NFL 'Sunday Night Football' game",
+            "author": "Dan Treacy",
+            "url": "https://www.sportingnews.com/us/nfl/news/cowboys-49ers-live-score-highlights-sunday-night-football/e46d8e03c6a948aa82f859c3",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-10-08T22:47:03+00:00",
+            "fact": "That's four touchdowns for Purdy alone, and San Francisco is pouring it all on the Cowboys."
+          }
+        ]
+      },
+      "after": {
+        "query": "Was Sporting News' report on Brock Purdy's four-touchdown performance published before or after its report on New Orleans' fourth-quarter comeback?",
+        "answer": "Before",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "Jaguars vs. Saints live score, updates, highlights from NFL 'Thursday Night Football' game",
+            "author": "Bryan Murphy",
+            "url": "https://www.sportingnews.com/us/nfl/news/jaguars-saints-live-score-highlights-thursday-night-football/f1a6cc7fef54c6696ee03009",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-10-19T22:00:04+00:00",
+            "fact": "It led to two fourth quarter touchdowns by New Orleans that tied the game with less than six minutes to go, and the momentum had fully shifted at Caesers SuperDome to the home side."
+          },
+          {
+            "title": "Cowboys vs. 49ers live score, updates, highlights from NFL 'Sunday Night Football' game",
+            "author": "Dan Treacy",
+            "url": "https://www.sportingnews.com/us/nfl/news/cowboys-49ers-live-score-highlights-sunday-night-football/e46d8e03c6a948aa82f859c3",
+            "source": "Sporting News",
+            "category": "sports",
+            "published_at": "2023-10-08T22:47:03+00:00",
+            "fact": "That's four touchdowns for Purdy alone, and San Francisco is pouring it all on the Cowboys."
+          }
+        ]
+      },
+      "reasons": [
+        "Make the original publication-order question grammatical and explicit; retain both source conditions and Before answer."
+      ]
+    },
+    {
+      "question_index": 25,
+      "original_dataset_position": 499,
+      "before": {
+        "query": "Does the FOX News - Health article linking Influenza to serious health complications agree with the FOX News - Health article on GLP-1 agonist medications concerning the potential for rare but serious health complications from medical conditions or treatments?",
+        "answer": "Yes",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "After losing her leg to the flu, Virginia woman urges people to get vaccinated: ‘Don’t waste time’",
+            "author": null,
+            "url": "https://www.foxnews.com/health/losing-leg-flu-virginia-woman-urges-people-get-vaccinated-dont-waste-time",
+            "source": "FOX News - Health",
+            "category": "health",
+            "published_at": "2023-10-18T07:45:47+00:00",
+            "fact": "\"A viral illness like influenza can set you up for something more serious further on,\" he warned."
+          },
+          {
+            "title": "Ozempic, Wegovy may be linked to stomach paralysis and other digestive issues in large-scale study",
+            "author": null,
+            "url": "https://www.foxnews.com/health/ozempic-wegovy-may-be-linked-stomach-paralysis-other-digestive-issues-large-scale-study",
+            "source": "FOX News - Health",
+            "category": "health",
+            "published_at": "2023-10-07T09:30:42+00:00",
+            "fact": "Although these complications were rare, the researchers found them concerning, given that millions of people are using these medications worldwide."
+          }
+        ]
+      },
+      "after": {
+        "query": "Does one FOX News - Health article warn that influenza can lead to serious complications, while the other describes rare but concerning digestive complications associated with GLP-1 medications?",
+        "answer": "Yes",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "After losing her leg to the flu, Virginia woman urges people to get vaccinated: ‘Don’t waste time’",
+            "author": null,
+            "url": "https://www.foxnews.com/health/losing-leg-flu-virginia-woman-urges-people-get-vaccinated-dont-waste-time",
+            "source": "FOX News - Health",
+            "category": "health",
+            "published_at": "2023-10-18T07:45:47+00:00",
+            "fact": "\"A viral illness like influenza can set you up for something more serious further on,\" he warned."
+          },
+          {
+            "title": "Ozempic, Wegovy may be linked to stomach paralysis and other digestive issues in large-scale study",
+            "author": null,
+            "url": "https://www.foxnews.com/health/ozempic-wegovy-may-be-linked-stomach-paralysis-other-digestive-issues-large-scale-study",
+            "source": "FOX News - Health",
+            "category": "health",
+            "published_at": "2023-10-07T09:30:42+00:00",
+            "fact": "Although these complications were rare, the researchers found them concerning, given that millions of people are using these medications worldwide."
+          },
+          {
+            "title": "Ozempic, Wegovy may be linked to stomach paralysis and other digestive issues in large-scale study",
+            "author": null,
+            "url": "https://www.foxnews.com/health/ozempic-wegovy-may-be-linked-stomach-paralysis-other-digestive-issues-large-scale-study",
+            "source": "FOX News - Health",
+            "category": "health",
+            "published_at": "2023-10-07T09:30:42+00:00",
+            "fact": "Compared to another weight loss drug , bupropion-naltrexone, those who took a GLP-1 agonist were 3.67 times more likely to develop stomach paralysis, had a 9.09 times higher risk of pancreatitis and were 4.22 times more likely to have bowel obstruction."
+          }
+        ]
+      },
+      "reasons": [
+        "Separate influenza seriousness from GLP-1 rarity and avoid implying identical causality or rarity for the two reports.",
+        "Add one short fact from the same article identifying GLP-1 exposure and the digestive conditions; the original rarity quote then has an explicit antecedent. No new source article."
+      ]
+    },
+    {
+      "question_index": 26,
+      "original_dataset_position": 560,
+      "before": {
+        "query": "After the report from Fortune on October 4, 2023, which described the success of FTX as being built on lies, and the subsequent report from TechCrunch on October 6, 2023, detailing Caroline Ellison taking $14 billion from customers under Sam Bankman-Fried's instruction, did TechCrunch maintain consistency in its portrayal of Sam Bankman-Fried's actions in its October 7, 2023, article alleging his knowing commitment of fraud?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "SBF Trial: The latest updates from the FTX collapse’s courtroom drama",
+            "author": "Morgan Little",
+            "url": "https://techcrunch.com/2023/10/06/sbf-trial-the-latest-updates-from-the-ftx-collapses-courtroom-drama/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-06T17:22:02+00:00",
+            "fact": "The second week of the trial’s standout testimony came from Alameda Research’s former CEO Caroline Ellison, who claimed she took $14 billion from customers to repay debts to lenders, using them as a line of credit under the instruction of SBF."
+          },
+          {
+            "title": "Is Sam Bankman-Fried a bad ‘man’ or a good ‘boy’? Lawyers swap opening statements before first witnesses take the stand",
+            "author": "Ben Weiss",
+            "url": "https://fortune.com/crypto/2023/10/04/sam-bankman-fried-lawyers-opening-statements-witnesses-marc-antoine-julliard-adam-yedidia-ftx-commodities-trader-developer/",
+            "source": "Fortune",
+            "category": "business",
+            "published_at": "2023-10-04T23:32:53+00:00",
+            "fact": "But “all of that, all of it, was built on lies,” Rehn declared to the jury."
+          },
+          {
+            "title": "Sam Altman backs teens’ startup, Google unveils the Pixel 8 and TikTok tests an ad-free tier",
+            "author": "Kyle Wiggers",
+            "url": "https://techcrunch.com/2023/10/07/sam-altman-backs-a-teens-startup-google-unveils-the-pixel-8-and-tiktok-tests-an-ad-free-tier/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-07T20:15:26+00:00",
+            "fact": "The prosecution painted Bankman-Fried as someone who knowingly committed fraud to achieve great wealth, power and influence, while the defense countered that the FTX founder acted in good faith, never meant to commit fraud or steal and basically got in over his head."
+          }
+        ]
+      },
+      "after": {
+        "query": "Do these reports contain the stated accounts and appear in this original-publication order: Fortune reports the prosecutor's allegation that FTX's apparent success was built on lies; TechCrunch's rolling trial-updates page, in its stored version, reports Ellison's testimony that she took $14 billion under Bankman-Fried's instructions; then TechCrunch's weekly roundup reports the prosecution's personal-gain fraud allegation? Use the rolling page's initial publication timestamp, not the date of its later updates.",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "SBF Trial: The latest updates from the FTX collapse’s courtroom drama",
+            "author": "Morgan Little",
+            "url": "https://techcrunch.com/2023/10/06/sbf-trial-the-latest-updates-from-the-ftx-collapses-courtroom-drama/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-06T17:22:02+00:00",
+            "fact": "The second week of the trial’s standout testimony came from Alameda Research’s former CEO Caroline Ellison, who claimed she took $14 billion from customers to repay debts to lenders, using them as a line of credit under the instruction of SBF."
+          },
+          {
+            "title": "Is Sam Bankman-Fried a bad ‘man’ or a good ‘boy’? Lawyers swap opening statements before first witnesses take the stand",
+            "author": "Ben Weiss",
+            "url": "https://fortune.com/crypto/2023/10/04/sam-bankman-fried-lawyers-opening-statements-witnesses-marc-antoine-julliard-adam-yedidia-ftx-commodities-trader-developer/",
+            "source": "Fortune",
+            "category": "business",
+            "published_at": "2023-10-04T23:32:53+00:00",
+            "fact": "“One year ago, it looked like the defendant was on the top of the world,” began Thane Rehn, a prosecutor for the government, in his opening statement. The former CEO of FTX oversaw a supposedly thriving crypto exchange, jetted between international locales, and hobnobbed with celebrities like Tom Brady and Larry David. He repeatedly emphasized to customers that their money was safe and secure.\n\nBut “all of that, all of it, was built on lies,” Rehn declared to the jury. “Behind the curtains, he was not what he appeared to be.”"
+          },
+          {
+            "title": "Sam Altman backs teens’ startup, Google unveils the Pixel 8 and TikTok tests an ad-free tier",
+            "author": "Kyle Wiggers",
+            "url": "https://techcrunch.com/2023/10/07/sam-altman-backs-a-teens-startup-google-unveils-the-pixel-8-and-tiktok-tests-an-ad-free-tier/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-07T20:15:26+00:00",
+            "fact": "The prosecution painted Bankman-Fried as someone who knowingly committed fraud to achieve great wealth, power and influence, while the defense countered that the FTX founder acted in good faith, never meant to commit fraud or steal and basically got in over his head."
+          }
+        ]
+      },
+      "reasons": [
+        "Include prosecutor attribution and the apparent-success antecedent of the built-on-lies quotation.",
+        "Verify the source-specific body conditions plus objective original publication order, replacing ambiguous narrative consistency/change or an invalid update chronology. Preserve all three explicit sources and the temporal category.",
+        "Explicitly attribute the $14 billion account to Ellison's testimony."
+      ]
+    },
+    {
+      "question_index": 31,
+      "original_dataset_position": 893,
+      "before": {
+        "query": "Did Engadget report on the Bluetooth functionality improvements in the Steam Deck OLED before Polygon discussed the Bluetooth connectivity of the Microsoft Xbox controller?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "Steam Deck OLED review: It's just better",
+            "author": "Jessica Conditt",
+            "url": "https://www.engadget.com/steam-deck-oled-review-its-just-better-180038030.html?src=rss",
+            "source": "Engadget",
+            "category": "technology",
+            "published_at": "2023-11-09T18:00:38+00:00",
+            "fact": "The device uses Bluetooth 5.3 and adds a dedicated antenna, which should improve functionality when using Wi-Fi and Bluetooth at the same time."
+          },
+          {
+            "title": "The best controllers for PC gaming",
+            "author": "Cameron Faulkner",
+            "url": "https://www.polygon.com/what-to-buy/23658092/best-controllers-pc-gaming",
+            "source": "Polygon",
+            "category": "entertainment",
+            "published_at": "2023-11-17T13:15:48+00:00",
+            "fact": "So, whether you have a phone or tablet, this controller can easily connect via Bluetooth."
+          }
+        ]
+      },
+      "after": {
+        "query": "Did Engadget report on the Bluetooth functionality improvements in the Steam Deck OLED before Polygon discussed the Bluetooth connectivity of the Microsoft Xbox controller?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "Steam Deck OLED review: It's just better",
+            "author": "Jessica Conditt",
+            "url": "https://www.engadget.com/steam-deck-oled-review-its-just-better-180038030.html?src=rss",
+            "source": "Engadget",
+            "category": "technology",
+            "published_at": "2023-11-09T18:00:38+00:00",
+            "fact": "The device uses Bluetooth 5.3 and adds a dedicated antenna, which should improve functionality when using Wi-Fi and Bluetooth at the same time."
+          },
+          {
+            "title": "The best controllers for PC gaming",
+            "author": "Cameron Faulkner",
+            "url": "https://www.polygon.com/what-to-buy/23658092/best-controllers-pc-gaming",
+            "source": "Polygon",
+            "category": "entertainment",
+            "published_at": "2023-11-17T13:15:48+00:00",
+            "fact": "Beyond PC compatibility, the Xbox controller boasts native compatibility on Steam Deck, plus recent versions of Android and iOS. So, whether you have a phone or tablet, this controller can easily connect via Bluetooth."
+          }
+        ]
+      },
+      "reasons": [
+        "Identify Xbox explicitly before the Bluetooth statement."
+      ]
+    },
+    {
+      "question_index": 32,
+      "original_dataset_position": 962,
+      "before": {
+        "query": "Has the focus of the European Commission's involvement reported by TechCrunch changed from addressing competition concerns in Amazon's iRobot purchase to facilitating dialogue and assessing issues with Meta's ad-free subscription service to probing Elon Musk's X over illegal content risks and moderation practices?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "European consumer groups band together to fight Meta’s self-serving ad-free sub — branding it ‘unfair’ and ‘illegal’",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/11/29/beuc-cpc-meta-complaint/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-30T05:00:57+00:00",
+            "fact": "The process also loops in the European Commission to help facilitate dialogue, assess issues and bring pressure to bear on unfair practices."
+          },
+          {
+            "title": "Amazon’s iRobot purchase sucks up formal competition concerns in EU",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/11/27/eu-amazon-irobot-statement-of-objections/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-27T23:29:10+00:00",
+            "fact": "We continue to work through the process with the European Commission and are focused on addressing its questions and any identified concerns at this stage."
+          },
+          {
+            "title": "Elon Musk’s X faces first DSA probe in EU over illegal content risks, moderation, transparency and deceptive UX design",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/12/18/x-dsa-probe/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-18T13:04:56+00:00",
+            "fact": "Its earlier actions were focused on concerns about the spread of illegal content and disinformation related to the Israel-Hamas war."
+          }
+        ]
+      },
+      "after": {
+        "query": "Do the TechCrunch reports describe, in original-publication order, Amazon saying it was working with the European Commission on competition concerns over iRobot, the Commission facilitating consumer-protection dialogue concerning Meta, and the Commission opening a formal investigation into X's risk-management and content-moderation practices?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "European consumer groups band together to fight Meta’s self-serving ad-free sub — branding it ‘unfair’ and ‘illegal’",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/11/29/beuc-cpc-meta-complaint/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-30T05:00:57+00:00",
+            "fact": "The process also loops in the European Commission to help facilitate dialogue, assess issues and bring pressure to bear on unfair practices."
+          },
+          {
+            "title": "Amazon’s iRobot purchase sucks up formal competition concerns in EU",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/11/27/eu-amazon-irobot-statement-of-objections/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-27T23:29:10+00:00",
+            "fact": "Amazon was contacted for a response to the EU’s statement of objections. A company spokesperson sent us this statement in which it claims iRobot faces “intense competition” from other RVC suppliers:\n\nWe continue to work through the process with the European Commission and are focused on addressing its questions and any identified concerns at this stage."
+          },
+          {
+            "title": "Elon Musk’s X faces first DSA probe in EU over illegal content risks, moderation, transparency and deceptive UX design",
+            "author": "Natasha Lomas",
+            "url": "https://techcrunch.com/2023/12/18/x-dsa-probe/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-18T13:04:56+00:00",
+            "fact": "Announcing the opening of a “formal proceeding” today, the European Commission said the investigation will look at whether the social networking platform may have breached rules linked to risk management, content moderation, dark patterns, advertising transparency and data access for researchers."
+          }
+        ]
+      },
+      "reasons": [
+        "Target the formal Commission investigation rather than only its earlier information requests.",
+        "Verify the source-specific body conditions plus objective original publication order, replacing ambiguous narrative consistency/change or an invalid update chronology. Preserve all three explicit sources and the temporal category.",
+        "Include the Amazon-spokesperson antecedent so the quoted company statement is explicitly attributed, consistently in both cases."
+      ]
+    },
+    {
+      "question_index": 33,
+      "original_dataset_position": 1086,
+      "before": {
+        "query": "Was the narrative concerning Caroline Ellison's role and actions as the CEO of Alameda Research consistent between the report from Fortune published on October 4, 2023, which discussed Mark Cohen's claims about her, and the subsequent reports from The Verge regarding statements made by her?",
+        "answer": "no",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "How is it still getting worse for Sam Bankman-Fried?",
+            "author": "Elizabeth Lopatto",
+            "url": "https://www.theverge.com/2023/10/12/23915108/sam-bankman-fried-ftx-alameda-caroline-ellison-lawyers",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-10-12T23:08:14+00:00",
+            "fact": "When Changpeng Zhao, the CEO of Binance, announced on Twitter that he intended to acquire FTX, Ellison confessed the theft of customer funds to him and a few other employees, Drappi said."
+          },
+          {
+            "title": "In the end, the FTX trial was about the friends screwed along the way",
+            "author": "Elizabeth Lopatto",
+            "url": "https://www.theverge.com/2023/10/26/23931777/ftx-sam-bankman-fried-prosecution-case-friends-family",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-10-26T12:00:00+00:00",
+            "fact": "Ellison’s tenure as CEO of Alameda Research was an exercise in optics, she testified."
+          },
+          {
+            "title": "Is Sam Bankman-Fried a bad ‘man’ or a good ‘boy’? Lawyers swap opening statements before first witnesses take the stand",
+            "author": "Ben Weiss",
+            "url": "https://fortune.com/crypto/2023/10/04/sam-bankman-fried-lawyers-opening-statements-witnesses-marc-antoine-julliard-adam-yedidia-ftx-commodities-trader-developer/",
+            "source": "Fortune",
+            "category": "business",
+            "published_at": "2023-10-04T23:32:53+00:00",
+            "fact": "In fact, he specifically pointed the finger at Ellison, the former CEO of Alameda, who, he said, did not adequately protect her hedge fund from the inherent risk of the crypto markets."
+          }
+        ]
+      },
+      "after": {
+        "query": "Does Fortune report Ellison being blamed for inadequate protection against crypto-market risk, while the two Verge reports describe her confession to taking customer funds with Bankman-Fried's approval and her largely nominal CEO role—and was the Fortune report originally published after both Verge reports?",
+        "answer": "no",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "How is it still getting worse for Sam Bankman-Fried?",
+            "author": "Elizabeth Lopatto",
+            "url": "https://www.theverge.com/2023/10/12/23915108/sam-bankman-fried-ftx-alameda-caroline-ellison-lawyers",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-10-12T23:08:14+00:00",
+            "fact": "In the recording, Ellison did indeed confess to stealing customer funds with Bankman-Fried’s approval."
+          },
+          {
+            "title": "In the end, the FTX trial was about the friends screwed along the way",
+            "author": "Elizabeth Lopatto",
+            "url": "https://www.theverge.com/2023/10/26/23931777/ftx-sam-bankman-fried-prosecution-case-friends-family",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-10-26T12:00:00+00:00",
+            "fact": "Ellison’s tenure as CEO of Alameda Research was an exercise in optics, she testified."
+          },
+          {
+            "title": "Is Sam Bankman-Fried a bad ‘man’ or a good ‘boy’? Lawyers swap opening statements before first witnesses take the stand",
+            "author": "Ben Weiss",
+            "url": "https://fortune.com/crypto/2023/10/04/sam-bankman-fried-lawyers-opening-statements-witnesses-marc-antoine-julliard-adam-yedidia-ftx-commodities-trader-developer/",
+            "source": "Fortune",
+            "category": "business",
+            "published_at": "2023-10-04T23:32:53+00:00",
+            "fact": "In fact, he specifically pointed the finger at Ellison, the former CEO of Alameda, who, he said, did not adequately protect her hedge fund from the inherent risk of the crypto markets."
+          }
+        ]
+      },
+      "reasons": [
+        "Use the explicit confession/Bankman-Fried-approval sentence rather than an ambiguous pronoun.",
+        "Verify the source-specific body conditions plus objective original publication order, replacing ambiguous narrative consistency/change or an invalid update chronology. Preserve all three explicit sources and the temporal category."
+      ]
+    },
+    {
+      "question_index": 35,
+      "original_dataset_position": 1333,
+      "before": {
+        "query": "Between the report from The Verge on September 28, 2023, concerning Sam Bankman-Fried's image before the collapse of FTX, and the report from Fortune on October 4, 2023, regarding the nature of Sam Bankman-Fried's success with FTX, was there consistency in the portrayal of Sam Bankman-Fried's actions related to the cryptocurrency industry?",
+        "answer": "No",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "Is Sam Bankman-Fried a bad ‘man’ or a good ‘boy’? Lawyers swap opening statements before first witnesses take the stand",
+            "author": "Ben Weiss",
+            "url": "https://fortune.com/crypto/2023/10/04/sam-bankman-fried-lawyers-opening-statements-witnesses-marc-antoine-julliard-adam-yedidia-ftx-commodities-trader-developer/",
+            "source": "Fortune",
+            "category": "business",
+            "published_at": "2023-10-04T23:32:53+00:00",
+            "fact": "But “all of that, all of it, was built on lies,” Rehn declared to the jury."
+          },
+          {
+            "title": "The FTX trial is bigger than Sam Bankman-Fried",
+            "author": "Elizabeth Lopatto",
+            "url": "https://www.theverge.com/2023/9/28/23893269/ftx-sam-bankman-fried-trial-evidence-crypto",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-09-28T12:00:00+00:00",
+            "fact": "Before his fall, Bankman-Fried made himself out to be the Good Boy of crypto — the trustworthy face of a sometimes-shady industry."
+          },
+          {
+            "title": "Sam Altman backs teens’ startup, Google unveils the Pixel 8 and TikTok tests an ad-free tier",
+            "author": "Kyle Wiggers",
+            "url": "https://techcrunch.com/2023/10/07/sam-altman-backs-a-teens-startup-google-unveils-the-pixel-8-and-tiktok-tests-an-ad-free-tier/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-07T20:15:26+00:00",
+            "fact": "The prosecution painted Bankman-Fried as someone who knowingly committed fraud to achieve great wealth, power and influence, while the defense countered that the FTX founder acted in good faith, never meant to commit fraud or steal and basically got in over his head."
+          }
+        ]
+      },
+      "after": {
+        "query": "Does The Verge describe Bankman-Fried's pre-collapse image as a trustworthy crypto figure, while Fortune reports the prosecutor's allegation that FTX's apparent success was built on lies and TechCrunch reports the prosecution's personal-gain allegation—and was the Verge article originally published after both of those reports?",
+        "answer": "No",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "Is Sam Bankman-Fried a bad ‘man’ or a good ‘boy’? Lawyers swap opening statements before first witnesses take the stand",
+            "author": "Ben Weiss",
+            "url": "https://fortune.com/crypto/2023/10/04/sam-bankman-fried-lawyers-opening-statements-witnesses-marc-antoine-julliard-adam-yedidia-ftx-commodities-trader-developer/",
+            "source": "Fortune",
+            "category": "business",
+            "published_at": "2023-10-04T23:32:53+00:00",
+            "fact": "“One year ago, it looked like the defendant was on the top of the world,” began Thane Rehn, a prosecutor for the government, in his opening statement. The former CEO of FTX oversaw a supposedly thriving crypto exchange, jetted between international locales, and hobnobbed with celebrities like Tom Brady and Larry David. He repeatedly emphasized to customers that their money was safe and secure.\n\nBut “all of that, all of it, was built on lies,” Rehn declared to the jury. “Behind the curtains, he was not what he appeared to be.”"
+          },
+          {
+            "title": "The FTX trial is bigger than Sam Bankman-Fried",
+            "author": "Elizabeth Lopatto",
+            "url": "https://www.theverge.com/2023/9/28/23893269/ftx-sam-bankman-fried-trial-evidence-crypto",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-09-28T12:00:00+00:00",
+            "fact": "Before his fall, Bankman-Fried made himself out to be the Good Boy of crypto — the trustworthy face of a sometimes-shady industry."
+          },
+          {
+            "title": "Sam Altman backs teens’ startup, Google unveils the Pixel 8 and TikTok tests an ad-free tier",
+            "author": "Kyle Wiggers",
+            "url": "https://techcrunch.com/2023/10/07/sam-altman-backs-a-teens-startup-google-unveils-the-pixel-8-and-tiktok-tests-an-ad-free-tier/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-10-07T20:15:26+00:00",
+            "fact": "The prosecution painted Bankman-Fried as someone who knowingly committed fraud to achieve great wealth, power and influence, while the defense countered that the FTX founder acted in good faith, never meant to commit fraud or steal and basically got in over his head."
+          }
+        ]
+      },
+      "reasons": [
+        "Include prosecutor attribution and the apparent-success antecedent of the built-on-lies quotation.",
+        "Verify the source-specific body conditions plus objective original publication order, replacing ambiguous narrative consistency/change or an invalid update chronology. Preserve all three explicit sources and the temporal category."
+      ]
+    },
+    {
+      "question_index": 38,
+      "original_dataset_position": 1473,
+      "before": {
+        "query": "Which entity, currently in the process of recruiting a new Chair due to Andrew Sutch's impending departure, is also addressing concerns over financial result delays caused by an updated valuation from Citrin Cooperman, as reported by Music Business Worldwide?",
+        "answer": "Hipgnosis Songs Fund",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "Hipgnosis Songs Fund’s board is concerned over Citrin Cooperman’s latest valuation of the company. What’s it going to do about it?",
+            "author": "Tim Ingham",
+            "url": "https://www.musicbusinessworldwide.com/hipgnosis-songs-funds-board-is-concerned-over-citrin-coopermans-latest-valuation-of-the-company-whats-it-going-to-do-about-it/",
+            "source": "Music Business Worldwide",
+            "category": "business",
+            "published_at": "2023-12-19T23:02:01+00:00",
+            "fact": "According to UK-listed HSF, it’s all to do with a recently-updated company valuation from HSF’s official independent valuer, US-headquartered Citrin Cooperman (CC)."
+          },
+          {
+            "title": "Hipgnosis Songs Fund Chair, Andrew Sutch, to step down; all-important ‘continuation vote’ likely to take place on October 26",
+            "author": "Tim Ingham",
+            "url": "https://www.musicbusinessworldwide.com/hipgnosis-songs-fund-chair-andrew-sutch-to-step-down-all-important-continuation-vote/",
+            "source": "Music Business Worldwide",
+            "category": "business",
+            "published_at": "2023-09-28T23:36:54+00:00",
+            "fact": "HSF says it’s begun a process to recruit a new Chair; Sutch (pictured inset) will leave his post as and when this person is hired, or in any case before HSF’s AGM next year (in Q4 2024)."
+          }
+        ]
+      },
+      "after": {
+        "query": "Which entity announced recruitment for Andrew Sutch’s successor in Music Business Worldwide’s September 28 report and, in its December 19 report, delayed financial results amid concerns about a valuation from Citrin Cooperman?",
+        "answer": "Hipgnosis Songs Fund",
+        "question_type": "inference_query",
+        "evidence_list": [
+          {
+            "title": "Hipgnosis Songs Fund’s board is concerned over Citrin Cooperman’s latest valuation of the company. What’s it going to do about it?",
+            "author": "Tim Ingham",
+            "url": "https://www.musicbusinessworldwide.com/hipgnosis-songs-funds-board-is-concerned-over-citrin-coopermans-latest-valuation-of-the-company-whats-it-going-to-do-about-it/",
+            "source": "Music Business Worldwide",
+            "category": "business",
+            "published_at": "2023-12-19T23:02:01+00:00",
+            "fact": "The drama at Hipgnosis Songs Fund isn’t letting up for the Holidays, it seems.\n\nThis morning (December 19), the company’s board – now led by Chairman, Rob Naylor – issued a statement announcing that HSF would no longer, as previously expected, be issuing its latest financial results today.\n\nInstead, the results (covering the six months to end of September 2023) are now expected to be published sometime before the close of December 31.\n\nThe reason for the delay? According to UK-listed HSF, it’s all to do with a recently-updated company valuation from HSF’s official independent valuer, US-headquartered Citrin Cooperman (CC)."
+          },
+          {
+            "title": "Hipgnosis Songs Fund Chair, Andrew Sutch, to step down; all-important ‘continuation vote’ likely to take place on October 26",
+            "author": "Tim Ingham",
+            "url": "https://www.musicbusinessworldwide.com/hipgnosis-songs-fund-chair-andrew-sutch-to-step-down-all-important-continuation-vote/",
+            "source": "Music Business Worldwide",
+            "category": "business",
+            "published_at": "2023-09-28T23:36:54+00:00",
+            "fact": "HSF says it’s begun a process to recruit a new Chair; Sutch (pictured inset) will leave his post as and when this person is hired, or in any case before HSF’s AGM next year (in Q4 2024)."
+          }
+        ]
+      },
+      "reasons": [
+        "Include the financial-results delay and December chair context, as well as the valuation cause.",
+        "Preserve the source distinction between future plans, conditional commentary, and dated historical events."
+      ]
+    },
+    {
+      "question_index": 40,
+      "original_dataset_position": 1630,
+      "before": {
+        "query": "Did Polygon report on the Bluetooth connectivity of the Microsoft Xbox controller before Engadget discussed the Bluetooth functionality improvements in the Steam Deck OLED?",
+        "answer": "no",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "Steam Deck OLED review: It's just better",
+            "author": "Jessica Conditt",
+            "url": "https://www.engadget.com/steam-deck-oled-review-its-just-better-180038030.html?src=rss",
+            "source": "Engadget",
+            "category": "technology",
+            "published_at": "2023-11-09T18:00:38+00:00",
+            "fact": "The device uses Bluetooth 5.3 and adds a dedicated antenna, which should improve functionality when using Wi-Fi and Bluetooth at the same time."
+          },
+          {
+            "title": "The best controllers for PC gaming",
+            "author": "Cameron Faulkner",
+            "url": "https://www.polygon.com/what-to-buy/23658092/best-controllers-pc-gaming",
+            "source": "Polygon",
+            "category": "entertainment",
+            "published_at": "2023-11-17T13:15:48+00:00",
+            "fact": "So, whether you have a phone or tablet, this controller can easily connect via Bluetooth."
+          }
+        ]
+      },
+      "after": {
+        "query": "Did Polygon report on the Bluetooth connectivity of the Microsoft Xbox controller before Engadget discussed the Bluetooth functionality improvements in the Steam Deck OLED?",
+        "answer": "no",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "Steam Deck OLED review: It's just better",
+            "author": "Jessica Conditt",
+            "url": "https://www.engadget.com/steam-deck-oled-review-its-just-better-180038030.html?src=rss",
+            "source": "Engadget",
+            "category": "technology",
+            "published_at": "2023-11-09T18:00:38+00:00",
+            "fact": "The device uses Bluetooth 5.3 and adds a dedicated antenna, which should improve functionality when using Wi-Fi and Bluetooth at the same time."
+          },
+          {
+            "title": "The best controllers for PC gaming",
+            "author": "Cameron Faulkner",
+            "url": "https://www.polygon.com/what-to-buy/23658092/best-controllers-pc-gaming",
+            "source": "Polygon",
+            "category": "entertainment",
+            "published_at": "2023-11-17T13:15:48+00:00",
+            "fact": "Beyond PC compatibility, the Xbox controller boasts native compatibility on Steam Deck, plus recent versions of Android and iOS. So, whether you have a phone or tablet, this controller can easily connect via Bluetooth."
+          }
+        ]
+      },
+      "reasons": [
+        "Apply the same Xbox identification correction to the reversed-order case."
+      ]
+    },
+    {
+      "question_index": 44,
+      "original_dataset_position": 2172,
+      "before": {
+        "query": "After the report by The Age on October 22, 2023, which maintained that Google manipulates Search to maximise ad revenue, and the subsequent report by TechCrunch on November 13, 2023, detailing Google's expenditure to be the default search engine, was there consistency in the portrayal of Google's business practices in the TechCrunch article published on December 15, 2023, regarding the class action antitrust suit against Google?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "More from the US v Google trial: vertical search, pre-installs and the case of Firefox/Yahoo",
+            "author": "Rebecca Bellan",
+            "url": "https://techcrunch.com/2023/11/13/more-from-the-us-v-google-trial-vertical-search-pre-installs-and-the-case-of-firefox-yahoo/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-13T14:37:44+00:00",
+            "fact": "In our last roundup, we learned how Google spent $26.3 billion in 2021 making itself the default search engine across platforms and how Google tried to have Chrome preinstalled on iPhones."
+          },
+          {
+            "title": "Is Google Search better than the rest? And is that fair?",
+            "author": "Tim Biggs",
+            "url": "https://www.theage.com.au/technology/is-google-search-better-than-the-rest-and-is-that-fair-20231012-p5ebsk.html?ref=rss&utm_medium=rss&utm_source=rss_technology",
+            "source": "The Age",
+            "category": "technology",
+            "published_at": "2023-10-22T18:00:00+00:00",
+            "fact": "She admits that she may have misinterpreted the evidence, but maintains that Google manipulates Search to maximise ad revenue."
+          },
+          {
+            "title": "News publisher files class action antitrust suit against Google, citing AI’s harms to their bottom line",
+            "author": "Sarah Perez",
+            "url": "https://techcrunch.com/2023/12/15/news-publisher-files-class-action-antitrust-suit-against-google-citing-ais-harms-to-their-bottom-line/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-15T17:56:02+00:00",
+            "fact": "The case, filed by Arkansas-based publisher Helena World Chronicle, argues that Google “siphons off” news publishers’ content, their readers and ad revenue through anticompetitive means."
+          }
+        ]
+      },
+      "after": {
+        "query": "Do these reports contain the stated accounts and appear in this original-publication order: The Age describes Megan Gray's disputed allegation about manipulating search for ad revenue; TechCrunch reports Google's payments to become the default search engine; then TechCrunch reports a publisher's allegations that Google siphons off content, readers and ad revenue through anticompetitive means?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "More from the US v Google trial: vertical search, pre-installs and the case of Firefox/Yahoo",
+            "author": "Rebecca Bellan",
+            "url": "https://techcrunch.com/2023/11/13/more-from-the-us-v-google-trial-vertical-search-pre-installs-and-the-case-of-firefox-yahoo/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-11-13T14:37:44+00:00",
+            "fact": "In our last roundup, we learned how Google spent $26.3 billion in 2021 making itself the default search engine across platforms and how Google tried to have Chrome preinstalled on iPhones."
+          },
+          {
+            "title": "Is Google Search better than the rest? And is that fair?",
+            "author": "Tim Biggs",
+            "url": "https://www.theage.com.au/technology/is-google-search-better-than-the-rest-and-is-that-fair-20231012-p5ebsk.html?ref=rss&utm_medium=rss&utm_source=rss_technology",
+            "source": "The Age",
+            "category": "technology",
+            "published_at": "2023-10-22T18:00:00+00:00",
+            "fact": "This month, Wired posted an opinion article by lawyer and privacy advocate Megan Gray, which alleged that Google had accidentally revealed during the trial that it manipulates people’s search queries for maximum ad revenue. The example given was replacing a search for “children’s clothing” with “NIKOLAI-brand kidswear”. Loading Google rejected this in very strong terms, saying the piece was misleading and inaccurate while denying ever altering search terms. Wired removed the article for not meeting its standards, but the degree to which it was shared on social media and boosted in write-ups at other outlets shows just how willing people are to accept foul play on Google’s part. A suspicion of privacy invasion and inappropriate data handling follows the company at all times.\n\nGrey herself is a former vice-president at DuckDuckGo, a privacy-focused company founded explicitly to counter giants such as Google. She admits that she may have misinterpreted the evidence, but maintains that Google manipulates Search to maximise ad revenue."
+          },
+          {
+            "title": "News publisher files class action antitrust suit against Google, citing AI’s harms to their bottom line",
+            "author": "Sarah Perez",
+            "url": "https://techcrunch.com/2023/12/15/news-publisher-files-class-action-antitrust-suit-against-google-citing-ais-harms-to-their-bottom-line/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-15T17:56:02+00:00",
+            "fact": "The case, filed by Arkansas-based publisher Helena World Chronicle, argues that Google “siphons off” news publishers’ content, their readers and ad revenue through anticompetitive means."
+          }
+        ]
+      },
+      "reasons": [
+        "Preserve Gray attribution, Google denial and Wired withdrawal surrounding the disputed allegation.",
+        "Verify the source-specific body conditions plus objective original publication order, replacing ambiguous narrative consistency/change or an invalid update chronology. Preserve all three explicit sources and the temporal category."
+      ]
+    },
+    {
+      "question_index": 45,
+      "original_dataset_position": 2198,
+      "before": {
+        "query": "Does 'The Age' article claim that Taylor Swift was merely seen booing at Arrowhead Stadium, while the 'CBSSports.com' article states that she has both performed and attended a game there, and does 'The Independent - Life and Style' suggest a different aspect of her life by discussing her openness about her relationship with Travis Kelce?",
+        "answer": "no",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "When pop culture and sport collide: A timeline of Taylor Swift’s NFL takeover",
+            "author": "Nell Geraets",
+            "url": "https://www.theage.com.au/culture/music/when-pop-culture-and-sport-collide-a-timeline-of-taylor-swift-s-nfl-takeover-20230926-p5e7lu.html?ref=rss&utm_medium=rss&utm_source=rss_culture",
+            "source": "The Age",
+            "category": "entertainment",
+            "published_at": "2023-09-26T05:26:05+00:00",
+            "fact": "Love Story This finally brings us to the fated sighting of Swift at Arrowhead Stadium on Monday, cheering on No."
+          },
+          {
+            "title": "Taylor Swift-Travis Kelce timeline: Everything to know about rumored romance between pop star, Chiefs TE",
+            "author": "Shanna McCarriston",
+            "url": "https://www.cbssports.com/nfl/news/taylor-swift-travis-kelce-timeline-everything-to-know-about-rumored-romance-between-pop-star-chiefs-te/",
+            "source": "CBSSports.com",
+            "category": "sports",
+            "published_at": "2023-10-12T23:21:52+00:00",
+            "fact": "The game is taking place at Arrowhead Stadium, where Swift has performed herself and attended a game before."
+          },
+          {
+            "title": "Taylor Swift is Time’s Person of the Year",
+            "author": "Chelsea Ritschel",
+            "url": "https://www.independent.co.uk/life-style/taylor-swift-time-person-of-the-year-b2459419.html",
+            "source": "The Independent - Life and Style",
+            "category": "entertainment",
+            "published_at": "2023-12-06T13:55:17+00:00",
+            "fact": "Now, Swift has shared that she has nothing to hide in her new relationship with Kelce."
+          }
+        ]
+      },
+      "after": {
+        "query": "Does 'The Age' article claim that Taylor Swift was merely seen booing at Arrowhead Stadium, while the 'CBSSports.com' article states that she has both performed and attended a game there, and does 'The Independent - Life and Style' suggest a different aspect of her life by discussing her openness about her relationship with Travis Kelce?",
+        "answer": "no",
+        "question_type": "comparison_query",
+        "evidence_list": [
+          {
+            "title": "When pop culture and sport collide: A timeline of Taylor Swift’s NFL takeover",
+            "author": "Nell Geraets",
+            "url": "https://www.theage.com.au/culture/music/when-pop-culture-and-sport-collide-a-timeline-of-taylor-swift-s-nfl-takeover-20230926-p5e7lu.html?ref=rss&utm_medium=rss&utm_source=rss_culture",
+            "source": "The Age",
+            "category": "entertainment",
+            "published_at": "2023-09-26T05:26:05+00:00",
+            "fact": "This finally brings us to the fated sighting of Swift at Arrowhead Stadium on Monday, cheering on No. 87 with gusto."
+          },
+          {
+            "title": "Taylor Swift-Travis Kelce timeline: Everything to know about rumored romance between pop star, Chiefs TE",
+            "author": "Shanna McCarriston",
+            "url": "https://www.cbssports.com/nfl/news/taylor-swift-travis-kelce-timeline-everything-to-know-about-rumored-romance-between-pop-star-chiefs-te/",
+            "source": "CBSSports.com",
+            "category": "sports",
+            "published_at": "2023-10-12T23:21:52+00:00",
+            "fact": "The game is taking place at Arrowhead Stadium, where Swift has performed herself and attended a game before."
+          },
+          {
+            "title": "Taylor Swift is Time’s Person of the Year",
+            "author": "Chelsea Ritschel",
+            "url": "https://www.independent.co.uk/life-style/taylor-swift-time-person-of-the-year-b2459419.html",
+            "source": "The Independent - Life and Style",
+            "category": "entertainment",
+            "published_at": "2023-12-06T13:55:17+00:00",
+            "fact": "Now, Swift has shared that she has nothing to hide in her new relationship with Kelce."
+          }
+        ]
+      },
+      "reasons": [
+        "Complete the sentence clipped at the abbreviation No.; omit the incidental Love Story heading and preserve the false booing clause/no answer."
+      ]
+    },
+    {
+      "question_index": 49,
+      "original_dataset_position": 2384,
+      "before": {
+        "query": "Between the report from The Verge on Apple's defense of its Google Search deal published on September 26, 2023, and the class action antitrust suit against Google reported by TechCrunch on December 15, 2023, was there a change in the portrayal of Google's impact on competitors and the market?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "The people who ruined the internet",
+            "author": "Amanda Chicago Lewis",
+            "url": "https://www.theverge.com/features/23931789/seo-search-engine-optimization-experts-google-results",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-11-01T13:00:00+00:00",
+            "fact": "The company did accomplish that goal, but in doing so, it inadvertently and profoundly changed how the internet looked."
+          },
+          {
+            "title": "Apple defends Google Search deal in court: ‘There wasn’t a valid alternative’",
+            "author": "David Pierce",
+            "url": "https://www.theverge.com/2023/9/26/23891037/apple-eddy-cue-testimony-us-google",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-09-26T17:01:22+00:00",
+            "fact": "“Certainly there wasn’t a valid alternative to Google at the time,” Cue said."
+          },
+          {
+            "title": "News publisher files class action antitrust suit against Google, citing AI’s harms to their bottom line",
+            "author": "Sarah Perez",
+            "url": "https://techcrunch.com/2023/12/15/news-publisher-files-class-action-antitrust-suit-against-google-citing-ais-harms-to-their-bottom-line/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-15T17:56:02+00:00",
+            "fact": "The case, filed by Arkansas-based publisher Helena World Chronicle, argues that Google “siphons off” news publishers’ content, their readers and ad revenue through anticompetitive means."
+          }
+        ]
+      },
+      "after": {
+        "query": "Do these reports contain the stated accounts and appear in this original-publication order: The Verge reports Eddy Cue's defence that there was no valid alternative to Google Search; another Verge article describes Google's navigation goal and its profound effect on how the internet looked; then TechCrunch reports publisher allegations that Google siphons off content, readers and ad revenue through anticompetitive means?",
+        "answer": "Yes",
+        "question_type": "temporal_query",
+        "evidence_list": [
+          {
+            "title": "The people who ruined the internet",
+            "author": "Amanda Chicago Lewis",
+            "url": "https://www.theverge.com/features/23931789/seo-search-engine-optimization-experts-google-results",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-11-01T13:00:00+00:00",
+            "fact": "Google had started with a noble cause: trying to make the internet easier to navigate at scale. The company did accomplish that goal, but in doing so, it inadvertently and profoundly changed how the internet looked."
+          },
+          {
+            "title": "Apple defends Google Search deal in court: ‘There wasn’t a valid alternative’",
+            "author": "David Pierce",
+            "url": "https://www.theverge.com/2023/9/26/23891037/apple-eddy-cue-testimony-us-google",
+            "source": "The Verge",
+            "category": "technology",
+            "published_at": "2023-09-26T17:01:22+00:00",
+            "fact": "“Certainly there wasn’t a valid alternative to Google at the time,” Cue said."
+          },
+          {
+            "title": "News publisher files class action antitrust suit against Google, citing AI’s harms to their bottom line",
+            "author": "Sarah Perez",
+            "url": "https://techcrunch.com/2023/12/15/news-publisher-files-class-action-antitrust-suit-against-google-citing-ais-harms-to-their-bottom-line/",
+            "source": "TechCrunch",
+            "category": "technology",
+            "published_at": "2023-12-15T17:56:02+00:00",
+            "fact": "The case, filed by Arkansas-based publisher Helena World Chronicle, argues that Google “siphons off” news publishers’ content, their readers and ad revenue through anticompetitive means."
+          }
+        ]
+      },
+      "reasons": [
+        "Identify Google and the navigation-goal antecedent in the internet-effects analysis.",
+        "Verify the source-specific body conditions plus objective original publication order, replacing ambiguous narrative consistency/change or an invalid update chronology. Preserve all three explicit sources and the temporal category."
+      ]
+    }
+  ]
+}

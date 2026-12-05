@@ -1,234 +1,275 @@
-"""Exercise deterministic retrieval scoring and semantic-score bookkeeping offline.
+"""Check the five agreed measurements without a network or model request."""
 
-The judge boundary is replaced; tests cannot contact a provider. Small source
-articles make passage boundaries and intentionally missing evidence explicit.
-"""
-
-import copy
+from copy import deepcopy
 import importlib
 import json
+import math
 import unittest
 from unittest.mock import patch
+
+from agent.answering.retrieval import make_passage
 
 scoring = importlib.import_module("benchmarking-engine.MultiHopRAG.scoring")
 
 
-def reference(*, kind: str = "inference_query", evidence: list | None = None) -> dict:
-    """Build a reference with two independent sources, unless evidence is supplied."""
-    if evidence is None:
-        evidence = [{"url": "https://example.com/a", "fact": "The launch happened on Tuesday."},
-                    {"url": "https://example.com/b", "fact": "The update confirmed Tuesday."}]
-    return {"query": "When was the launch?", "answer": "Tuesday", "question_type": kind,
-            "evidence_list": evidence}
+def reference(*, null=False, query="When was the launch?"):
+    """Keep labelled facts distinct from the final reference answer."""
+    return {"query": query, "answer": "Insufficient information." if null else "Tuesday",
+            "question_type": "null_query" if null else "inference_query",
+            "evidence_list": [] if null else [
+                {"url": "https://example.test/a", "fact": "The launch happened on Tuesday."},
+                {"url": "https://example.test/b", "fact": "It happened after Monday."}]}
 
 
-def response(passages: list | None = None, *, answer="Tuesday.[1]", citations=None) -> dict:
-    """Provide the same saved question/search context and raw reply as the public API."""
-    return {
-        "answer": json.dumps({"answer": answer, "citations": citations or {}}),
-        "status": "completed",
-        "context": [{"role": "user", "content": "When was the launch?"},
-                    {"role": "search", "results": passages or []}],
-        "stats": {"retrieval_elapsed_seconds": 0.125},
-    }
+def response(passages, *, answer="Tuesday.[1]", citations=None, elapsed=0.02):
+    """Supply the same raw JSON, search context and retrieval timing as the agent."""
+    if citations is None:
+        citations = {"[1]": passages[0]["metadata"]} if passages and answer is not None else {}
+    return {"status": "completed", "answer": json.dumps({"answer": answer, "citations": citations}),
+            "context": [{"role": "user", "content": "When was the launch?"},
+                        {"role": "search", "results": passages}],
+            "stats": {"retrieval_elapsed_seconds": elapsed, "input_tokens": 999}}
 
 
-def judgement(*, correct: bool = True, claims: list | None = None) -> dict:
-    """Return a judge record with explicit semantics and no provider dependencies."""
-    if claims is None:
-        claims = [{"claim": "The launch happened on Tuesday.",
-                   "citations": [{"marker": "[1]", "supports_claim": True}],
-                   "supported_by_citations": True, "reason": "The cited passage says so."}]
-    result = {"answer_correct": correct, "answer_reason": "Compared with the reference.",
-              "citation_integrity_valid": True, "citation_integrity_reason": "Metadata matches.",
-              "claims": claims}
-    return {"result": result, "messages": [], "raw_response": json.dumps(result),
-            "provider": "fixture", "requested_model": "fixture-model", "model": "fixture-model",
-            "response_id": "fixture-response"}
+def judgement(correct=True):
+    """Return only the correctness decision supplied by the simplified judge."""
+    return {"result": {"answer_correct": correct, "answer_reason": "Meaning checked against the reference."},
+            "provider": "fixture", "messages": [], "raw_response": "fixture judgement"}
 
 
 class ScoringTests(unittest.TestCase):
-    """Keep retrieval, correctness, support, and missing measurements distinct."""
+    """Separate retrieval, citation pointers and answer meaning in every result."""
 
     def setUp(self):
-        """Create short source articles and replace the judge function for every test."""
+        """Use real source slices while replacing the single correctness-judge boundary."""
         self.documents = [
-            {"body": "The launch happened on Tuesday. The room was blue.",
-             "metadata": {"url": "https://example.com/a"}},
-            {"body": "The update confirmed Tuesday. Other news followed.",
-             "metadata": {"url": "https://example.com/b"}},
+            {"body": "First fact. The launch happened on Tuesday. Last line.",
+             "metadata": {"url": "https://example.test/a", "title": "First source", "extra": None}},
+            {"body": "Second fact. It happened after Monday.",
+             "metadata": {"url": "https://example.test/b", "title": "Second source", "extra": None}},
         ]
-        judge = patch.object(scoring, "judge_response", return_value=judgement())
-        self.judge = judge.start()
-        self.addCleanup(judge.stop)
+        mock = patch.object(scoring, "judge_response", return_value=judgement())
+        self.judge = mock.start()
+        self.addCleanup(mock.stop)
 
-    def score(self, agent_response, expected=None):
-        """Use the public scoring function with the same query and reference record."""
+    def passage(self, index, text=None):
+        """Build an actual exact-source passage with independently verifiable offsets."""
+        document = self.documents[index]
+        text = document["body"] if text is None else text
+        start = document["body"].index(text)
+        return make_passage(document["body"], document["metadata"], start, start + len(text))
+
+    def score(self, saved, expected=None):
+        """Use the public scorer exactly as the benchmark runner does."""
         expected = reference() if expected is None else expected
-        return scoring.score_response(expected["query"], agent_response, expected, self.documents)
+        return scoring.score_response(expected["query"], saved, expected, self.documents)
 
-    def test_source_coverage_does_not_mistake_the_wrong_paragraph_for_evidence(self):
-        """Both source URLs can be found while only one labelled fact is supplied."""
-        passages = [{"text": "The room was blue.", "metadata": self.documents[0]["metadata"]},
-                    {"text": "The update confirmed Tuesday.", "metadata": self.documents[1]["metadata"]}]
-        result = self.score(response(passages))
-        metrics = result["retrieval"]
-        self.assertEqual((metrics["expected_source_count"], metrics["retrieved_expected_source_count"]), (2, 2))
-        self.assertEqual(metrics["source_coverage"], 1.0)
-        self.assertEqual(metrics["evidence_text_coverage"], 0.5)
-        self.assertFalse(metrics["all_labelled_facts_retrieved"])
-        self.assertEqual(metrics["retrieval_elapsed_seconds"], 0.125)
-        self.judge.assert_called_once()
+    def test_retrieval_is_independent_of_answer_correctness(self):
+        """A wrong conclusion does not erase evidence successfully passed to the model."""
+        self.judge.return_value = judgement(False)
+        result = self.score(response([self.passage(0), self.passage(1)], answer="Wednesday.[1]"))
+        self.assertFalse(result["answer_correct"])
+        self.assertEqual(result["retrieval"]["source_coverage"], 1)
+        self.assertEqual(result["retrieval"]["fact_coverage"], 1)
+        self.assertEqual(result["retrieval"]["retrieval_elapsed_seconds"], 0.02)
+        self.assertNotIn("all_labelled_facts_retrieved", result["retrieval"])
+        self.assertNotIn("synthesis", result)
 
-    def test_exact_fact_from_another_source_does_not_match_the_labelled_article(self):
-        """Identical wording under a different URL is not the labelled-source evidence."""
-        result = self.score(response([{"text": self.documents[0]["body"],
-                                       "metadata": {"url": "https://example.com/wrong"}}]))
+    def test_exact_scoring_inputs_are_saved_as_independent_copies(self):
+        """The question, reference, raw response, passages and timing stay inspectable."""
+        expected = reference()
+        saved = response([self.passage(0)])
+        original = deepcopy(saved)
+        result = self.score(saved, expected)
+        self.assertEqual(result["inputs"]["question"], expected["query"])
+        self.assertEqual(result["inputs"]["reference"], expected)
+        self.assertEqual(result["inputs"]["agent_response"], {"status": "completed", "answer": saved["answer"]})
+        self.assertEqual(result["inputs"]["retrieval"], {"passages": saved["context"][1]["results"], "elapsed_seconds": 0.02})
+        self.assertEqual(saved, original)
+        expected["evidence_list"][0]["fact"] = "Changed after scoring"
+        saved["context"][1]["results"][0]["text"] = "Changed after scoring"
+        self.assertNotIn("Changed after scoring", json.dumps(result["inputs"]))
+        self.judge.assert_called_once_with("When was the launch?", "Tuesday.[1]", "Tuesday")
+
+    def test_source_coverage_can_exceed_fact_coverage(self):
+        """The right article's wrong paragraph earns source credit, not fact credit."""
+        result = self.score(response([self.passage(0, "First fact."), self.passage(1)]))
+        self.assertEqual(result["retrieval"]["source_coverage"], 1)
+        self.assertEqual(result["retrieval"]["fact_coverage"], 0.5)
+
+    def test_duplicates_do_not_add_credit_and_wrong_source_text_does_not_match(self):
+        """Facts are source/text pairs, not a bag of words from any article."""
+        self.documents[1]["body"] += " The launch happened on Tuesday."
+        first = self.passage(0, "First fact.")
+        wrong_source = self.passage(1, "The launch happened on Tuesday.")
+        result = self.score(response([first, first, wrong_source]))
+        self.assertEqual(result["retrieval"]["retrieved_expected_source_count"], 2)
+        self.assertEqual(result["retrieval"]["retrieved_expected_fact_count"], 0)
+
+    def test_invalid_passage_location_has_no_evidence_credit(self):
+        """Altered bounds cannot earn source, fact or citation credit."""
+        passage = self.passage(0)
+        passage["metadata"]["location"]["end_char"] -= 1
+        result = self.score(response([passage]))
         self.assertEqual(result["retrieval"]["source_coverage"], 0)
-        self.assertEqual(result["retrieval"]["evidence_text_coverage"], 0)
+        self.assertEqual(result["retrieval"]["fact_coverage"], 0)
+        self.assertFalse(result["retrieval"]["passage_checks"][0]["valid"])
+        self.assertEqual(result["citation_integrity"]["rate"], 0)
 
-    def test_duplicate_passages_and_labels_do_not_inflate_coverage(self):
-        """Coverage denominators count unique sources and unique source/fact pairs."""
-        expected = reference(evidence=[reference()["evidence_list"][0]] * 2)
-        passage = {"text": "The launch happened\n on Tuesday.", "metadata": self.documents[0]["metadata"]}
-        result = self.score(response([passage, passage]), expected)
-        self.assertEqual(result["retrieval"]["expected_source_count"], 1)
-        self.assertEqual(result["retrieval"]["expected_fact_count"], 1)
-        self.assertEqual(result["retrieval"]["evidence_text_coverage"], 1)
-        self.assertTrue(result["retrieval"]["all_labelled_facts_retrieved"])
+    def test_adjacent_unicode_passages_can_jointly_cover_a_fact(self):
+        """Whitespace normalization may join supplied spans without losing Unicode offsets."""
+        self.documents[0]["body"] = "Café launch\r\nhappened on Tuesday."
+        expected = reference()
+        expected["evidence_list"] = [{"url": "https://example.test/a", "fact": "Café launch happened on Tuesday."}]
+        parts = [self.passage(0, "Café launch"), self.passage(0, "happened on Tuesday.")]
+        result = self.score(response(parts), expected)
+        self.assertEqual(result["retrieval"]["fact_coverage"], 1)
 
-    def test_split_fact_is_found_using_original_positions_even_in_reverse_search_order(self):
-        """Two touching passage spans recover the fact without relying on search order."""
-        expected = reference(evidence=[reference()["evidence_list"][0]])
-        passages = [{"text": "on Tuesday.", "metadata": self.documents[0]["metadata"]},
-                    {"text": "The launch happened", "metadata": self.documents[0]["metadata"]}]
-        result = self.score(response(passages), expected)
-        self.assertEqual(result["retrieval"]["evidence_text_coverage"], 1)
+    def test_unseen_words_are_not_borrowed_between_disjoint_passages(self):
+        """The source body verifies gaps but cannot become extra model-visible evidence."""
+        expected = reference()
+        expected["evidence_list"] = [{"url": "https://example.test/a", "fact": self.documents[0]["body"]}]
+        result = self.score(response([self.passage(0, "First fact."), self.passage(0, "Last line.")]), expected)
+        self.assertEqual(result["retrieval"]["fact_coverage"], 0)
 
-    def test_nonadjacent_passages_are_not_concatenated_into_false_evidence(self):
-        """Search-order concatenation would invent a sentence across missing source words."""
-        self.documents[0]["body"] = ("The launch happened on Tuesday. Later, the report said: "
-                                     "The launch happened with delays on Tuesday.")
-        passages = [{"text": "Later, the report said: The launch happened", "metadata": self.documents[0]["metadata"]},
-                    {"text": "on Tuesday.", "metadata": self.documents[0]["metadata"]}]
-        expected = reference(evidence=[reference()["evidence_list"][0]])
-        self.assertEqual(self.score(response(passages), expected)["retrieval"]["evidence_text_coverage"], 0)
+    def test_case_and_punctuation_are_not_semantic_fact_matches(self):
+        """Only whitespace is normalized by the deterministic fact check."""
+        expected = reference()
+        expected["evidence_list"] = [{"url": "https://example.test/a", "fact": "the launch happened on Tuesday!"}]
+        result = self.score(response([self.passage(0)]), expected)
+        self.assertEqual(result["retrieval"]["fact_coverage"], 0)
 
-    def test_null_questions_have_undefined_retrieval_and_support_rates(self):
-        """An abstention is judged once without receiving perfect empty-set retrieval scores."""
-        expected = reference(kind="null_query", evidence=[])
-        self.judge.return_value = judgement(claims=[])
-        result = self.score(response(answer=None), expected)
-        self.assertIsNone(result["retrieval"]["source_coverage"])
-        self.assertIsNone(result["retrieval"]["evidence_text_coverage"])
-        self.assertIsNone(result["retrieval"]["all_labelled_facts_retrieved"])
-        self.assertIsNone(result["citations"]["support_rate"])
-        self.assertIsNone(result["citations"]["supported_claim_coverage"])
-        self.assertTrue(result["abstained"])
-        self.judge.assert_called_once()
+    def test_integrity_counts_missing_unused_and_wrong_mappings_once(self):
+        """Citation integrity is a per-question percentage over distinct markers."""
+        passage = self.passage(0)
+        wrong = deepcopy(passage["metadata"])
+        wrong["location"]["end_char"] -= 1
+        saved = response([passage], answer="Tuesday.[1][2][4] Again.[1]",
+                         citations={"[1]": passage["metadata"], "[3]": passage["metadata"], "[4]": wrong})
+        result = self.score(saved)["citation_integrity"]
+        self.assertEqual((result["valid_citation_count"], result["citation_count"], result["rate"]), (1, 4, .25))
+        checks = {item["marker"]: item for item in result["checks"]}
+        self.assertIn("no citation entry", checks["[2]"]["reason"])
+        self.assertIn("not used", checks["[3]"]["reason"])
 
-    def test_citation_rates_distinguish_individual_support_from_joint_claim_coverage(self):
-        """A useful cited premise may still leave an entire multi-source claim unsupported."""
-        self.judge.return_value = judgement(claims=[
-            {"claim": "A compound conclusion.",
-             "citations": [{"marker": "[1]", "supports_claim": True},
-                           {"marker": "[2]", "supports_claim": False}],
-             "supported_by_citations": False, "reason": "A second premise is missing."},
-            {"claim": "An uncited assertion.", "citations": [],
-             "supported_by_citations": False, "reason": "No citation."},
-        ])
-        result = self.score(response())
+    def test_invalid_marker_or_metadata_is_citation_failure_not_answer_failure(self):
+        """Malformed individual pointers do not invoke semantic citation judging."""
+        for marker, value in (("[x]", self.passage(0)["metadata"]), ("[1]", "not metadata")):
+            with self.subTest(marker=marker, value=value):
+                result = self.score(response([self.passage(0)], answer="Tuesday." + marker, citations={marker: value}))
+                self.assertTrue(result["answer_correct"])
+                self.assertTrue(result["response_format_valid"])
+                self.assertEqual(result["citation_integrity"]["rate"], 0)
+
+    def test_unrelated_but_exact_citation_is_mechanically_valid(self):
+        """Integrity checks the pointer, not whether its text proves the answer."""
+        result = self.score(response([self.passage(0, "First fact.")]))
+        self.assertEqual(result["citation_integrity"]["rate"], 1)
         self.assertTrue(result["answer_correct"])
-        self.assertEqual(result["citations"]["support_rate"], 0.5)
-        self.assertEqual(result["citations"]["supported_claim_coverage"], 0)
+        self.assertNotIn("citations", result)
 
-    def test_invalid_agent_output_preserves_retrieval_but_skips_the_judge(self):
-        """Malformed, wrong-shaped, non-JSON, and truncated replies are explicit failures."""
-        for text, status in (("Not JSON", "completed"), ('{"answer":"Tuesday"}', "completed"),
-                             ('{"answer":null,"citations":{}}', "truncated"),
-                             ('{"answer":null,"citations":{"[1]":{"x":NaN}}}', "completed")):
-            with self.subTest(text=text, status=status):
-                actual = response()
-                actual.update(answer=text, status=status)
-                result = self.score(actual)
+    def test_substantive_answer_without_citations_gets_zero(self):
+        """Missing all citations is a failure, not an inapplicable denominator."""
+        result = self.score(response([self.passage(0)], answer="Tuesday", citations={}))
+        self.assertTrue(result["answer_correct"])
+        self.assertEqual(result["citation_integrity"]["rate"], 0)
+        self.assertEqual(result["citation_integrity"]["citation_count"], 0)
+
+    def test_null_reference_and_agent_abstention_need_no_judge(self):
+        """Known abstention outcomes are deterministic and do not spend model calls."""
+        correct = self.score(response([], answer=None), reference(null=True))
+        self.assertTrue(correct["answer_correct"])
+        self.assertIsNone(correct["retrieval"]["source_coverage"])
+        self.assertIsNone(correct["retrieval"]["fact_coverage"])
+        self.assertIsNone(correct["citation_integrity"]["rate"])
+        incorrect = self.score(response([], answer="An unsupported answer"), reference(null=True))
+        self.assertFalse(incorrect["answer_correct"])
+        missing = self.score(response([], answer=None))
+        self.assertFalse(missing["answer_correct"])
+        self.judge.assert_not_called()
+
+    def test_citations_on_an_abstention_are_unused_entries(self):
+        """A correct null answer does not excuse invented or unused citations."""
+        passage = self.passage(0)
+        result = self.score(response([passage], answer=None, citations={"[1]": passage["metadata"]}), reference(null=True))
+        self.assertTrue(result["answer_correct"])
+        self.assertEqual(result["citation_integrity"]["rate"], 0)
+        self.judge.assert_not_called()
+
+    def test_invalid_output_preserves_retrieval_and_skips_the_judge(self):
+        """Malformed/truncated output is a scored failure, without automatic repair."""
+        for raw, status in (("not JSON", "completed"), ('{"answer":"Tuesday","citations":{}}', "truncated"),
+                            ('{"answer":"Tuesday","citations":{},"extra":1}', "completed"),
+                            ('{"answer":"Tuesday","citations":{"[1]":{"bad":NaN}}}', "completed")):
+            with self.subTest(raw=raw, status=status):
+                saved = response([self.passage(0)])
+                saved.update(answer=raw, status=status)
+                result = self.score(saved)
                 self.assertEqual(result["status"], "invalid_response")
                 self.assertFalse(result["answer_correct"])
-                self.assertEqual(result["retrieval"]["evidence_text_coverage"], 0)
-                self.assertEqual(result["retrieval"]["retrieval_elapsed_seconds"], 0.125)
+                self.assertEqual(result["retrieval"]["source_coverage"], .5)
+                self.assertEqual(result["inputs"]["agent_response"]["answer"], raw)
+                self.assertIsNone(result["citation_integrity"]["rate"])
         self.judge.assert_not_called()
 
-    def test_judge_failure_is_ungraded_and_preserves_safe_diagnostics(self):
-        """A failed evaluator must not erase deterministic results or become a wrong answer."""
-        record = {"messages": [{"role": "user", "content": "Saved judgement input"}],
-                  "raw_response": "{", "error": {"code": "invalid_judge_response"}}
-        self.judge.side_effect = scoring.JudgeError("invalid_judge_response", record)
-        result = self.score(response())
+    def test_judge_error_leaves_answer_unknown_without_losing_deterministic_results(self):
+        """A grading failure differs from an incorrect model answer."""
+        self.judge.side_effect = scoring.JudgeError("invalid_json", {"raw_response": "broken judge JSON"})
+        result = self.score(response([self.passage(0)]))
         self.assertEqual(result["status"], "judge_error")
         self.assertIsNone(result["answer_correct"])
-        self.assertEqual(result["judge"]["messages"], record["messages"])
-        self.assertEqual(result["judge"]["raw_response"], "{")
-        self.assertEqual(result["retrieval"]["source_coverage"], 0)
-        self.assertEqual(self.judge.call_count, 1)
+        self.assertEqual(result["citation_integrity"]["rate"], 1)
+        self.assertEqual(result["retrieval"]["fact_coverage"], .5)
+        total = scoring.summarize_scores([result], [reference()])["overall"]
+        self.assertIsNone(total["answer_accuracy"])
+        self.assertEqual(total["judge_error_count"], 1)
+        self.assertEqual(total["ungraded_question_count"], 1)
 
-    def test_bad_measurement_inputs_are_not_silently_scored_as_empty_retrieval(self):
-        """Missing traces, malformed traces, invalid timing, and mismatched pairs are errors."""
-        for context in (None, [], [{"role": "search", "results": None}],
-                        [{"role": "search", "results": [{"text": "missing metadata"}]}]):
-            with self.subTest(context=context), self.assertRaises(ValueError):
-                actual = response()
-                actual["context"] = context
-                self.score(actual)
-        for elapsed in (-1, float("nan"), float("inf"), True):
-            with self.subTest(elapsed=elapsed), self.assertRaises(ValueError):
-                actual = response()
-                actual["stats"]["retrieval_elapsed_seconds"] = elapsed
-                self.score(actual)
+    def test_unexpected_judge_exception_does_not_leak_provider_text(self):
+        """Preserve only a safe exception type when a library fails unexpectedly."""
+        self.judge.side_effect = RuntimeError("PRIVATE-TOKEN-MUST-NOT-APPEAR")
+        result = self.score(response([self.passage(0)]))
+        self.assertNotIn("PRIVATE-TOKEN", json.dumps(result))
+        self.assertEqual(result["status"], "judge_error")
+
+    def test_missing_trace_mismatched_query_or_invalid_timing_is_a_measurement_error(self):
+        """Broken instrumentation should stop the run rather than fabricate a model score."""
+        for bad in ({}, {"context": []}, {"context": [{"role": "search", "results": "bad"}]}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.score(bad)
         with self.assertRaises(ValueError):
-            scoring.score_response("Different question", response(), reference(), self.documents)
+            scoring.score_response("Different question", response([]), reference(), self.documents)
+        for elapsed in (-1, float('nan'), True):
+            with self.subTest(elapsed=elapsed), self.assertRaises(ValueError):
+                self.score(response([], elapsed=elapsed))
         self.judge.assert_not_called()
+        result = self.score(response([], answer=None, elapsed=None))
+        self.assertIsNone(result["retrieval"]["retrieval_elapsed_seconds"])
 
-    def test_summary_keeps_all_denominators_and_excludes_undefined_metrics(self):
-        """Null cases do not inflate retrieval, and missing grading does not disappear."""
-        expected = [reference(), reference(kind="null_query", evidence=[])]
-        missing = scoring.summarize_scores([], expected)
-        self.assertEqual(missing["overall"]["ungraded_question_count"], 2)
-        self.assertIsNone(missing["overall"]["answer_accuracy"])
-        self.assertEqual(set(missing["by_question_type"]), {"inference_query", "null_query"})
-
-        answer_score = self.score(response())
-        self.judge.return_value = judgement(claims=[])
-        null_score = self.score(response(answer=None), expected[1])
-        summary = scoring.summarize_scores([answer_score, null_score], expected)["overall"]
-        self.assertEqual(summary["answer_accuracy"], 1)
-        self.assertEqual(summary["retrieval"]["evidence_question_count"], 1)
-        self.assertEqual(summary["retrieval"]["source_coverage"], 0)
-        self.assertEqual(summary["retrieval"]["mean_retrieval_elapsed_seconds"], 0.125)
-        self.assertEqual(summary["correct_abstention_rate"], 1)
-        self.assertEqual(summary["unnecessary_abstention_rate"], 0)
-        self.assertEqual(summary["citations"]["support_question_count"], 1)
-
-        ungraded = copy.deepcopy(answer_score)
-        ungraded.update(status="judge_error", answer_correct=None, citations=None)
-        partial = scoring.summarize_scores([ungraded, null_score], expected)["overall"]
-        self.assertEqual(partial["ungraded_question_count"], 1)
-        self.assertEqual(partial["judge_error_count"], 1)
+    def test_summary_averages_question_rates_instead_of_pooling_citations_or_facts(self):
+        """Different denominators must not make verbose answers dominate the summary."""
+        first_ref = reference(query="First?")
+        first_ref["evidence_list"] = first_ref["evidence_list"][:1]
+        passage = self.passage(0)
+        first = self.score(response([passage], elapsed=.1), first_ref)
+        second_ref = reference(query="Second?")
+        second = self.score(response([passage], answer="Tuesday.[1][2][4]",
+                                     citations={"[1]": passage["metadata"], "[3]": passage["metadata"]}, elapsed=.3), second_ref)
+        null_ref = reference(null=True)
+        null = self.score(response([], answer=None, elapsed=.2), null_ref)
+        summary = scoring.summarize_scores([first, second, null], [first_ref, second_ref, null_ref])
+        total = summary["overall"]
+        self.assertEqual(total["answer_accuracy"], 1)
+        self.assertEqual(total["retrieval"]["source_coverage"], .75)
+        self.assertEqual(total["retrieval"]["fact_coverage"], .75)
+        self.assertAlmostEqual(total["retrieval"]["mean_retrieval_elapsed_seconds"], .2)
+        self.assertEqual(total["citation_integrity"], {"assessed_question_count": 2, "rate": .625})
+        self.assertEqual(total["retrieval"]["evidence_question_count"], 2)
+        self.assertEqual(summary["by_question_type"]["null_query"]["answer_accuracy"], 1)
+        partial = scoring.summarize_scores([first], [first_ref, second_ref])["overall"]
         self.assertIsNone(partial["answer_accuracy"])
-        self.assertEqual(partial["retrieval"]["evidence_question_count"], 1)
-
-    def test_invalid_json_counts_as_citation_integrity_failure_without_inventing_claim_metrics(self):
-        """Malformed replies cannot disappear from integrity rates or look fully supported."""
-        valid = self.score(response())
-        malformed = response()
-        malformed["answer"] = "Not JSON"
-        invalid = self.score(malformed)
-        summary = scoring.summarize_scores([valid, invalid], [reference(), reference()])["overall"]
-        self.assertEqual(summary["answer_accuracy"], 0.5)
-        self.assertEqual(summary["citations"]["integrity_valid_rate"], 0.5)
-        self.assertEqual(summary["citations"]["integrity_question_count"], 2)
-        self.assertEqual(summary["citations"]["judged_question_count"], 1)
-        self.assertEqual(summary["citations"]["support_question_count"], 1)
-        self.assertIsNone(invalid["citations"]["support_rate"])
-        self.assertIsNone(invalid["citations"]["supported_claim_coverage"])
+        self.assertEqual(partial["ungraded_question_count"], 1)
+        self.assertIsNone(scoring.summarize_scores([], [])['overall']['answer_accuracy'])
 
 
 if __name__ == "__main__":

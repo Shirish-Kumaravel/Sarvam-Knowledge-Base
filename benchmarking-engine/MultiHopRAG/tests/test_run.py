@@ -17,6 +17,7 @@ import unittest
 from unittest.mock import patch
 
 from llm_provider import LLMResponse
+from agent.answering.retrieval import make_passage
 
 # The directory name is a user-facing project name, not a Python identifier.
 # importlib loads its namespace package without adding package boilerplate.
@@ -81,7 +82,7 @@ class MultiHopRunTests(unittest.TestCase):
                     "revision": "fixture-revision", "authors": ["Fixture Author"],
                     "license": "ODC-BY", "files": {}}
         for filename, records in (("corpus.json", self.articles), ("MultiHopRAG.json", self.raw_questions)):
-            content = json.dumps(records, ensure_ascii=False).encode("utf-8")
+            content = (json.dumps(records, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
             (self.data_dir / filename).write_bytes(content)
             manifest["files"][filename] = {"url": f"https://example.invalid/{filename}",
                                             "sha256": hashlib.sha256(content).hexdigest(),
@@ -143,7 +144,7 @@ class MultiHopRunTests(unittest.TestCase):
         self.assertNotIn("question_selection", info)
         self.assertEqual((info["questions_asked"], info["responses_collected"], info["questions_scored"]),
                          (2, 2, 2))
-        self.assertEqual(info["agent_context"], "question_only")
+        self.assertEqual(info["agent_context"], "question_and_retrieved_passages")
         self.assertEqual(provider.call_count, 2)
         for index, call in enumerate(provider.call_args_list):
             messages = call.args[0]
@@ -157,6 +158,10 @@ class MultiHopRunTests(unittest.TestCase):
         self.assertTrue((run_dir / "report.md").is_file())
         self.assertIn(self.raw_questions[0]["query"], (run_dir / "report.md").read_text())
         self.assertEqual(json.loads((run_dir / "run.json").read_text()), info)
+        preparation = json.loads((run_dir / "preparation.json").read_text())
+        self.assertEqual(preparation, info["retrieval"])
+        self.assertEqual(preparation["method"], "bm25")
+        self.assertEqual((preparation["document_count"], preparation["passage_count"]), (2, 2))
         ingestion = json.loads((run_dir / "ingestion.json").read_text())
         self.assertEqual((ingestion["added"], ingestion["reingested"]), (2, 0))
         self.assertEqual(ingestion["batch"]["batch_id"], info["ingestion_batch_id"])
@@ -192,6 +197,39 @@ class MultiHopRunTests(unittest.TestCase):
         self.assertEqual(json.loads((run_dir / "summary.json").read_text()),
                          {"question_count": 2, "questions_scored": 2})
 
+    def test_real_bm25_passages_reach_the_model_without_reference_labels(self):
+        """The benchmark calls the agent preparation API and receives verifiable source ranges."""
+        from agent.answering.retrieval.bm25 import SETTINGS
+        documents, _, _ = dataset.load_dataset(self.data_dir)
+        question = {"question_index": 1, "question": "Which article says exact text stays here?"}
+        reference = {**self.raw_questions[0], "query": question["question"]}
+        # This boundary fixture supplies its own question rather than the
+        # packaged file, so it must not claim the packaged question hash.
+        with patch.object(runner, "load_dataset", return_value=(documents, [question], {"dataset": "fixture"})), \
+                patch.object(runner, "load_references", return_value=[reference]), \
+                patch("llm_provider.call_llm", return_value=model_reply()) as provider:
+            info = self.run_fixture()
+        preparation = info["retrieval"]
+        self.assertEqual(preparation["method"], "bm25")
+        self.assertEqual(preparation["settings"], SETTINGS)
+        self.assertGreaterEqual(preparation["preparation_elapsed_seconds"], 0)
+        self.assertEqual(json.loads((Path(info["run_dir"]) / "preparation.json").read_text()), preparation)
+        messages = provider.call_args.args[0]
+        context = json.loads(messages[1]["content"])
+        self.assertEqual(context[0], {"role": "user", "content": question["question"]})
+        passages = context[1]["results"]
+        self.assertTrue(passages)
+        originals = {document["metadata"]["url"]: document for document in documents}
+        for passage in passages:
+            source = originals[passage["metadata"]["source"]["url"]]
+            location = passage["metadata"]["location"]
+            self.assertEqual(passage["metadata"]["source"], source["metadata"])
+            self.assertEqual(passage["text"],
+                             source["body"][location["start_char"]:location["end_char"]])
+        self.assertNotIn(REFERENCE_MARKER, json.dumps(messages))
+        self.assertNotIn(EVIDENCE_MARKER, json.dumps(messages))
+        self.assertEqual(provider.call_count, 1)
+
     def test_corrupt_snapshot_is_rejected_before_creating_an_instance_or_run(self):
         """A changed download cannot silently become a different benchmark run."""
         with (self.data_dir / "corpus.json").open("ab") as corpus:
@@ -210,19 +248,17 @@ class MultiHopRunTests(unittest.TestCase):
                           return_value={"responses_collected": 2556, "questions_scored": 2556,
                                         "run_dir": "/temporary/run"}) as run:
             with redirect_stdout(io.StringIO()):
-                self.assertEqual(runner.main(), 0)
-        run.assert_called_once_with()
+                self.assertEqual(runner.main([]), 0)
+        run.assert_called_once_with(instance_id=None)
 
     def test_complete_pipeline_judges_only_after_collecting_all_agent_responses(self):
-        """Real scoring receives labels only after independent agent calls finish."""
-        null_response = model_reply('{"answer":null,"citations":{}}')
+        """Collect both independent answers before exposing only correctness inputs to a judge."""
+        answer = model_reply('{"answer":"A generated answer.","citations":{}}')
         judgment = model_reply(json.dumps({
-            "answer_correct": False, "answer_reason": "The answerable question was left unanswered.",
-            "citation_integrity_valid": True, "citation_integrity_reason": "No citations were supplied.",
-            "claims": [],
+            "answer_correct": False, "answer_reason": "The generated answer differs from the reference.",
         }))
         with patch("llm_provider.call_llm",
-                   side_effect=[null_response, null_response, judgment, judgment]) as provider:
+                   side_effect=[answer, answer, judgment, judgment]) as provider:
             with redirect_stdout(io.StringIO()):
                 info = runner.run_benchmark(data_dir=self.data_dir, runs_dir=self.runs_dir,
                                             instances_dir=self.instances_dir)
@@ -232,9 +268,12 @@ class MultiHopRunTests(unittest.TestCase):
         for call in provider.call_args_list[:2]:
             self.assertNotIn(REFERENCE_MARKER, json.dumps(call.args[0]))
             self.assertNotIn(EVIDENCE_MARKER, json.dumps(call.args[0]))
-        for call in provider.call_args_list[2:]:
-            self.assertIn(REFERENCE_MARKER, json.dumps(call.args[0]))
-            self.assertIn(EVIDENCE_MARKER, json.dumps(call.args[0]))
+        for index, call in enumerate(provider.call_args_list[2:]):
+            payload = json.loads(call.args[0][1]["content"])
+            self.assertEqual(set(payload), {"question", "agent_answer", "reference_answer"})
+            self.assertEqual(payload["question"], self.raw_questions[index]["query"])
+            self.assertEqual(payload["reference_answer"], REFERENCE_MARKER)
+            self.assertNotIn(EVIDENCE_MARKER, json.dumps(call.args[0]))
         run_dir = Path(info["run_dir"])
         scores = [json.loads(line) for line in (run_dir / "scores.jsonl").read_text().splitlines()]
         self.assertTrue(all(score["status"] == "completed" for score in scores))
@@ -243,6 +282,61 @@ class MultiHopRunTests(unittest.TestCase):
         instance_path = self.instances_dir / info["instance_id"]
         self.assertNotIn(REFERENCE_MARKER,
                          "\n".join(path.read_text() for path in (instance_path / "logs").iterdir()))
+
+    def test_scorer_inputs_and_five_metrics_are_saved_and_reported_end_to_end(self):
+        """Persist the scorer inputs before publishing deterministic retrieval/citation results and correctness."""
+        self.articles[0]["body"] = "Acme revenue in 2022 was 10."
+        self.articles[1]["body"] = "Acme revenue in 2023 was 15."
+        query = "How much did Acme revenue increase from 2022 to 2023?"
+        reference = {"query": query, "answer": "5", "question_type": "comparison_query",
+                     "evidence_list": [{"url": article["url"], "fact": article["body"]}
+                                       for article in self.articles]}
+        manifest_path = self.data_dir / "manifest.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        for filename, records in (("corpus.json", self.articles), ("MultiHopRAG.json", [reference])):
+            content = (json.dumps(records, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+            (self.data_dir / filename).write_bytes(content)
+            manifest["files"][filename].update(sha256=hashlib.sha256(content).hexdigest(),
+                                                bytes=len(content), records=len(records))
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        passages = [make_passage(article["body"],
+                                {key: value for key, value in article.items() if key != "body"},
+                                0, len(article["body"])) for article in self.articles]
+        answer = {"answer": "Revenue increased by 5.[1][2]",
+                  "citations": {f"[{index}]": passage["metadata"]
+                                for index, passage in enumerate(passages, 1)}}
+        judgement = {
+            "answer_correct": True, "answer_reason": "The difference is 15 minus 10.",
+        }
+        with patch("agent.answering.workflow.retrieve", return_value=passages), \
+                patch("llm_provider.call_llm", side_effect=[model_reply(json.dumps(answer)),
+                                                          model_reply(json.dumps(judgement))]) as provider:
+            with redirect_stdout(io.StringIO()):
+                info = runner.run_benchmark(data_dir=self.data_dir, runs_dir=self.runs_dir,
+                                            instances_dir=self.instances_dir)
+        self.assertEqual(provider.call_count, 2)
+        run_dir = Path(info["run_dir"])
+        score = json.loads((run_dir / "scores.jsonl").read_text())
+        self.assertEqual(score["inputs"]["question"], query)
+        self.assertEqual(score["inputs"]["reference"], reference)
+        self.assertEqual(score["inputs"]["agent_response"]["answer"], json.dumps(answer))
+        self.assertEqual(score["inputs"]["retrieval"]["passages"], passages)
+        self.assertGreaterEqual(score["inputs"]["retrieval"]["elapsed_seconds"], 0)
+        self.assertEqual(score["citation_integrity"]["valid_citation_count"], 2)
+        self.assertEqual(score["citation_integrity"]["rate"], 1.0)
+        self.assertEqual(score["retrieval"]["source_coverage"], 1.0)
+        self.assertEqual(score["retrieval"]["fact_coverage"], 1.0)
+        self.assertTrue(score["answer_correct"])
+        overall = json.loads((run_dir / "summary.json").read_text())["overall"]
+        self.assertEqual(overall["citation_integrity"]["rate"], 1.0)
+        self.assertEqual(overall["answer_accuracy"], 1.0)
+        text = (run_dir / "report.md").read_text()
+        self.assertIn("Citation integrity", text)
+        self.assertIn("15 minus 10", score["answer_reason"])
+        self.assertNotIn("15 minus 10", text)
+        self.assertIn("start_char", text)
+        self.assertLess(text.index("### Query"), text.index("### Scoring"))
+        self.assertNotIn("synthesis", score)
 
     def test_judge_failure_preserves_deterministic_score_and_stops_without_retry(self):
         """Keep every agent response and the failed score before stopping grading."""

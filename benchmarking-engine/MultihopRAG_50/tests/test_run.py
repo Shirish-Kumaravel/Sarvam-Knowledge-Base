@@ -1,13 +1,12 @@
 """Verify the independent 50-question benchmark without using model credits.
 
-The subset keeps complete original-shaped question records and its own corpus.
+The audited subset keeps the public record shape and its own unchanged corpus.
 Coverage checks protect the chosen cases; a copied-folder run verifies that no
 other benchmark directory is needed to execute it.
 """
 
 from collections import Counter
 from contextlib import redirect_stdout
-from dataclasses import replace
 import hashlib
 import importlib
 import io
@@ -25,10 +24,10 @@ from llm_provider import LLMResponse
 dataset = importlib.import_module("benchmarking-engine.MultihopRAG_50.dataset")
 runner = importlib.import_module("benchmarking-engine.MultihopRAG_50.run")
 
-# These hashes were checked against the original corpus and selected records
-# when this benchmark was created. Tests need no sibling benchmark files.
+# These pins identify the unchanged corpus and the reviewed question snapshot.
+# Tests need no sibling benchmark files to verify the packaged data.
 CORPUS_SHA256 = "20b61b5ab84de84a927420c5d265b7ec8d859ae49980699958a787ade9e4d28f"
-QUESTIONS_SHA256 = "4921bb6a16900017ee664c86658e662c823f7555d47643768a352ff0862544fa"
+QUESTIONS_SHA256 = "0927b4b2add24435ecc46bad63bca59dc5c4ecba51680c9ac19ed7e25887c15c"
 
 
 class MultihopRAG50Tests(unittest.TestCase):
@@ -40,15 +39,15 @@ class MultihopRAG50Tests(unittest.TestCase):
                           return_value={"responses_collected": 50, "questions_scored": 50,
                                         "run_dir": "/temporary/run"}) as run:
             with redirect_stdout(io.StringIO()):
-                self.assertEqual(runner.main(), 0)
-        run.assert_called_once_with()
+                self.assertEqual(runner.main([]), 0)
+        run.assert_called_once_with(instance_id=None)
         self.assertEqual(runner.BENCHMARK_NAME, "MultihopRAG_50")
         self.assertEqual(runner.DATA_DIR, Path(runner.__file__).resolve().parent / "data")
         self.assertEqual(dataset.DATA_DIR, runner.DATA_DIR)
         self.assertFalse((dataset.DATA_DIR / "selection.json").exists())
 
     def test_native_question_records_preserve_the_chosen_cases_and_source_coverage(self):
-        """Keep all fields of the same 50 original records and the agreed scenario balance."""
+        """Keep the public record shape, the selected cases, and the agreed scenario balance."""
         documents, questions, manifest = dataset.load_dataset()
         question_bytes = (dataset.DATA_DIR / "MultiHopRAG.json").read_bytes()
         corpus_bytes = (dataset.DATA_DIR / "corpus.json").read_bytes()
@@ -107,34 +106,16 @@ class MultihopRAG50Tests(unittest.TestCase):
             requests = []
 
             def respond(messages):
-                """Answer all questions first, then grade their null replies using local labels."""
+                """Return 50 abstentions; all their correctness checks are deterministic."""
                 requests.append(messages)
                 position = len(requests) - 1
-                if position < 50:
-                    context = json.loads(messages[1]["content"])
-                    self.assertEqual(context, [
-                        {"role": "user", "content": references[position]["query"]},
-                        {"role": "search", "results": []},
-                    ])
-                    return reply
-
-                # The real judge must receive the correct raw reference and
-                # the exact earlier agent request, after all 50 agent calls.
-                self.assertLess(position, 100)
-                question_index = position - 50
-                payload = json.loads(messages[1]["content"])
-                self.assertEqual(payload["reference"], references[question_index])
-                self.assertEqual(payload["agent_prompt"], requests[question_index])
-                self.assertEqual(json.loads(payload["agent_response"]),
-                                 {"answer": None, "citations": {}})
-                judgement = {
-                    "answer_correct": references[question_index]["question_type"] == "null_query",
-                    "answer_reason": "Only an unanswerable reference accepts this abstention.",
-                    "citation_integrity_valid": True,
-                    "citation_integrity_reason": "A null answer correctly has no citation markers.",
-                    "claims": [],
-                }
-                return replace(reply, text=json.dumps(judgement))
+                self.assertLess(position, 50, "Abstentions must not trigger judge requests")
+                context = json.loads(messages[1]["content"])
+                self.assertEqual(context, [
+                    {"role": "user", "content": references[position]["query"]},
+                    {"role": "search", "results": []},
+                ])
+                return reply
 
             # Import the copied files as their own namespace package. The copy
             # has no sibling MultiHopRAG directory, so local defaults must suffice.
@@ -144,7 +125,11 @@ class MultihopRAG50Tests(unittest.TestCase):
             with patch.dict(sys.modules, {package_name: package}), patch.object(sys, "path", list(sys.path)):
                 isolated = importlib.import_module(package_name + ".run")
                 self.assertEqual(isolated.DATA_DIR, (copied / "data").resolve())
-                with patch("llm_provider.call_llm", side_effect=respond) as provider:
+                # This test isolates folder independence and grading order.
+                # Its deliberately blank search context is explicit now that
+                # ordinary agent requests use the real BM25 retriever.
+                with patch("agent.answering.workflow.retrieve", return_value=[]), \
+                        patch("llm_provider.call_llm", side_effect=respond) as provider:
                     with redirect_stdout(io.StringIO()):
                         info = isolated.run_benchmark(runs_dir=root / "runs", instances_dir=root / "instances")
             self.assertEqual(info["benchmark"], "MultihopRAG_50")
@@ -153,7 +138,7 @@ class MultihopRAG50Tests(unittest.TestCase):
                               info["responses_collected"], info["questions_scored"]), (609, 50, 50, 50))
             self.assertEqual(info["question_indices"], list(range(1, 51)))
             self.assertTrue(Path(info["run_dir"]).name.startswith("MultihopRAG_50-"))
-            self.assertEqual(provider.call_count, 100)
+            self.assertEqual(provider.call_count, 50)
             run_dir = Path(info["run_dir"])
             self.assertTrue((run_dir / "report.md").is_file())
             self.assertEqual(len((run_dir / "responses.jsonl").read_text().splitlines()), 50)
@@ -166,15 +151,72 @@ class MultihopRAG50Tests(unittest.TestCase):
             self.assertEqual(overall["answer_accuracy"], 0.16)
             self.assertEqual(overall["retrieval"]["evidence_question_count"], 42)
             self.assertEqual(overall["retrieval"]["source_coverage"], 0.0)
-            self.assertEqual(overall["retrieval"]["evidence_text_coverage"], 0.0)
-            self.assertEqual(overall["retrieval"]["complete_evidence_rate"], 0.0)
-            self.assertEqual(overall["correct_abstention_count"], 8)
-            self.assertEqual(overall["correct_abstention_rate"], 1.0)
-            self.assertEqual(overall["unnecessary_abstention_count"], 42)
-            self.assertEqual(overall["unnecessary_abstention_rate"], 1.0)
+            self.assertEqual(overall["retrieval"]["fact_coverage"], 0.0)
+            self.assertIsNone(overall["citation_integrity"]["rate"])
+            self.assertTrue(all(score["judge"]["status"] == "not_run" for score in scores))
+            for index, score in enumerate(scores):
+                self.assertEqual(score["inputs"]["question"], references[index]["query"])
+                self.assertEqual(score["inputs"]["reference"], references[index])
+                self.assertEqual(score["inputs"]["retrieval"]["passages"], [])
             for call in provider.call_args_list[:50]:
                 context = json.loads(call.args[0][1]["content"])
                 self.assertEqual(context[1], {"role": "search", "results": []})
+
+    def test_bm25_preparation_and_exact_source_passages_are_recorded(self):
+        """Run a real two-source search while keeping grading labels outside the agent."""
+        from agent.answering.retrieval.bm25 import SETTINGS
+        documents = [
+            {"body": "Cedar Observatory measured the asteroid on Monday.",
+             "metadata": {"url": "https://example.invalid/cedar", "title": "Cedar record"}},
+            {"body": "Birch Laboratory confirmed the asteroid result on Tuesday.",
+             "metadata": {"url": "https://example.invalid/birch", "title": "Birch record"}},
+        ]
+        query = "Which observatory measured the asteroid?"
+        reference = {"query": query, "answer": "REFERENCE-ONLY-LABEL",
+                     "question_type": "inference_query",
+                     "evidence_list": [{"url": documents[0]["metadata"]["url"],
+                                        "fact": "EVIDENCE-ONLY-LABEL"}]}
+        reply = LLMResponse(
+            text='{"answer":null,"citations":{}}', provider="openai", requested_model="fixture-model",
+            model="fixture-model", input_tokens=20, output_tokens=5, status="completed",
+            finish_reason="stop", response_id="fixture-response", elapsed_seconds=0.01,
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with patch.object(runner, "load_dataset", return_value=(
+                    documents, [{"question_index": 1, "question": query}], {"dataset": "fixture"})), \
+                    patch.object(runner, "load_references", return_value=[reference]), \
+                    patch.object(runner, "score_response", return_value={
+                        "status": "completed", "question_type": "inference_query",
+                        "answer_correct": False}), \
+                    patch.object(runner, "summarize_scores", return_value={
+                        "question_count": 1, "questions_scored": 1}), \
+                    patch("llm_provider.call_llm", return_value=reply) as provider, \
+                    redirect_stdout(io.StringIO()):
+                info = runner.run_benchmark(runs_dir=root / "runs", instances_dir=root / "instances")
+            run_dir = Path(info["run_dir"])
+            preparation = json.loads((run_dir / "preparation.json").read_text())
+            self.assertEqual(preparation, info["retrieval"])
+            self.assertEqual(preparation["method"], "bm25")
+            self.assertEqual(preparation["settings"], SETTINGS)
+            self.assertEqual((preparation["document_count"], preparation["passage_count"]), (2, 2))
+            self.assertGreaterEqual(preparation["preparation_elapsed_seconds"], 0)
+            self.assertEqual(info["agent_context"], "question_and_retrieved_passages")
+            messages = provider.call_args.args[0]
+            context = json.loads(messages[1]["content"])
+            self.assertEqual(context[0], {"role": "user", "content": query})
+            passages = context[1]["results"]
+            self.assertTrue(passages)
+            originals = {document["metadata"]["url"]: document for document in documents}
+            for passage in passages:
+                source = originals[passage["metadata"]["source"]["url"]]
+                location = passage["metadata"]["location"]
+                self.assertEqual(passage["metadata"]["source"], source["metadata"])
+                self.assertEqual(passage["text"],
+                                 source["body"][location["start_char"]:location["end_char"]])
+            self.assertNotIn("REFERENCE-ONLY-LABEL", json.dumps(messages))
+            self.assertNotIn("EVIDENCE-ONLY-LABEL", json.dumps(messages))
+            self.assertEqual(provider.call_count, 1)
 
 
 if __name__ == "__main__":

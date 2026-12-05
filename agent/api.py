@@ -10,8 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from .answering.workflow import AnsweringError, answer_question
-from .ingestion.readers import read_documents
+from .answering.workflow import AnsweringError, answer_question, prepare_search
+from .ingestion.readers import prepare_documents, read_documents
 from .ingestion.workflow import ingest_documents
 from .instances import manager, storage
 from .instances.records import append_event, record_query
@@ -43,6 +43,15 @@ class KnowledgeAgent:
         self._ensure_open()
         return storage.read_summary(self.path / "source.sqlite3")["corpus_fingerprint"]
 
+    def matches_corpus(self, documents: Iterable[dict]) -> bool:
+        """Check exact body/metadata content without ingesting or changing this instance."""
+        self._ensure_open()
+        # Ingestion uses the same validation and canonical hashes. Compare sets
+        # because input order, repeated submissions, IDs and batch history do
+        # not change which source documents belong to the collection.
+        expected = {document["document_sha256"] for document in prepare_documents(documents)}
+        return storage.read_document_hashes(self.path / "source.sqlite3") == expected
+
     def ingest(self, documents: Iterable[dict]) -> dict:
         """Save {body, metadata} records as a new batch and record the result."""
         self._ensure_open()
@@ -70,6 +79,20 @@ class KnowledgeAgent:
         result = self.ingest(documents)
         append_event(self.path, "ingest_file", source_file=str(source_file),
                      batch_id=result["batch"]["batch_id"])
+        return result
+
+    def prepare_search(self) -> dict:
+        """Build or reuse the selected search representation before timing questions."""
+        self._ensure_open()
+        try:
+            result = prepare_search(self.path)
+        except Exception as error:
+            append_event(self.path, "error", operation="prepare_search",
+                         error_type=type(error).__name__)
+            raise
+        # Source ingestion remains independent. Benchmarks prepare explicitly;
+        # the selected retriever also ensures freshness for ordinary CLI asks.
+        append_event(self.path, "prepare_search", **result)
         return result
 
     def ask(self, question: str) -> dict:

@@ -107,6 +107,72 @@ class InstanceTests(unittest.TestCase):
         self.assertEqual(Path(summary["path"]), agent.path)
         self.assertIn("created_at_utc", summary)
 
+    def test_matches_corpus_ignores_order_duplicates_and_ingestion_history(self):
+        """Equivalent collections match even when their generated ID mappings differ."""
+        documents = [
+            {"body": "First source.\r\n", "metadata": {"url": "first", "author": None}},
+            {"body": "Second source.", "metadata": {"url": "second", "tags": ["news"]}},
+        ]
+        first = create_instance(instances_dir=self.instances)
+        second = create_instance(instances_dir=self.instances)
+        self.addCleanup(first.close)
+        self.addCleanup(second.close)
+        first.ingest(documents)
+        second.ingest(reversed(documents))
+        second.ingest(documents)
+        self.assertNotEqual(first.corpus_fingerprint, second.corpus_fingerprint)
+        self.assertTrue(first.matches_corpus(reversed(documents)))
+        self.assertTrue(second.matches_corpus(documents + documents))
+        # A caller's supplier IDs remain irrelevant, just as during ingestion.
+        reordered = [{"body": documents[0]["body"], "id": "supplier-id",
+                      "metadata": {"author": None, "url": "first"}}, documents[1]]
+        self.assertTrue(second.matches_corpus(iter(reordered)))
+
+    def test_matches_corpus_rejects_missing_extra_and_changed_source_records(self):
+        """Matching document counts alone cannot establish the expected collection."""
+        documents = [{"body": "Exact source.", "metadata": {"url": "first"}},
+                     {"body": "Another source.", "metadata": {"url": "second"}}]
+        agent = create_instance(instances_dir=self.instances)
+        self.addCleanup(agent.close)
+        agent.ingest(documents)
+        variants = [
+            documents[:1],
+            documents + [{"body": "Unrelated extra source."}],
+            [{**documents[0], "body": "Changed source."}, documents[1]],
+            [{**documents[0], "metadata": {"url": "different"}}, documents[1]],
+            [],
+        ]
+        for expected in variants:
+            with self.subTest(expected=expected):
+                self.assertFalse(agent.matches_corpus(expected))
+
+    def test_matches_corpus_is_read_only_for_matches_mismatches_and_invalid_input(self):
+        """Checks neither insert ingestion batches nor write success/error events."""
+        documents = [{"body": "Original source.", "metadata": {"url": "first"}}]
+        agent = create_instance(instances_dir=self.instances)
+        self.addCleanup(agent.close)
+        agent.ingest(documents)
+        before = {path.relative_to(agent.path): path.read_bytes()
+                  for path in agent.path.rglob("*") if path.is_file()}
+        self.assertTrue(agent.matches_corpus(documents))
+        self.assertFalse(agent.matches_corpus([]))
+        for invalid in (None, "not records", {"body": "not a record list"},
+                        [{"body": 123}], [{"body": "text", "metadata": {"bad": float("nan")}}]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                agent.matches_corpus(invalid)
+        after = {path.relative_to(agent.path): path.read_bytes()
+                 for path in agent.path.rglob("*") if path.is_file()}
+        self.assertEqual(after, before)
+
+    def test_matches_corpus_handles_empty_collections_and_requires_an_open_handle(self):
+        """Empty is a valid collection, but closed handles cannot inspect sources."""
+        agent = create_instance(instances_dir=self.instances)
+        self.assertTrue(agent.matches_corpus([]))
+        self.assertFalse(agent.matches_corpus([{"body": "A document"}]))
+        agent.close()
+        with self.assertRaisesRegex(RuntimeError, "closed"):
+            agent.matches_corpus([])
+
     def test_legacy_instance_is_rejected_and_omitted_without_changing_saved_files(self):
         """Old text/url stores stay untouched and cannot masquerade as the new schema."""
         legacy = self.instances / "legacy-instance"
