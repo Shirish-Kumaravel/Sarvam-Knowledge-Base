@@ -1,0 +1,4 @@
+# Same transport versions as the working provider in the previous project.
+openai==3.57.0
+httpx2==2.16.2
+python-dotenv==1.2.4
