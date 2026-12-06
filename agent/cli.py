@@ -53,7 +53,8 @@ def _show_ask_help() -> None:
     """Explain independent questions, source retrieval and automatic index preparation."""
     print("Ask mode: enter a question about this instance's documents.")
     print("Each question is independent; previous questions and answers are not included.")
-    print("BM25 + mLateOn retrieves source passages for the configured LLM.")
+    print("The configured LLM plans source-linked searches; BM25 + mLateOn retrieves the passages.")
+    print("The LLM then answers from those passages. Invalid plans use the original-question search.")
     print("Search indexes are prepared when needed and reused for later questions.")
     print("Use /ingest to add documents, or /exit to leave the instance.")
 
@@ -112,7 +113,7 @@ def _show_reply(result: dict) -> None:
     input_tokens = stats["input_tokens"] if stats["input_tokens"] is not None else "unknown"
     output_tokens = stats["output_tokens"] if stats["output_tokens"] is not None else "unknown"
     print(f"Model: {stats['model'] or stats['requested_model']}; "
-          f"tokens: {input_tokens} input / {output_tokens} output; "
+          f"answer tokens: {input_tokens} input / {output_tokens} output; "
           f"time: {stats['elapsed_seconds']:.2f}s")
     if result["response_log"]:
         print(f"Record: {result['response_log']}")

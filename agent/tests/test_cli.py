@@ -106,7 +106,7 @@ class CliTests(unittest.TestCase):
         self.assertNotIn("chat> ", self.prompts)
         self.assertIn("ingest> ", self.prompts)
         self.assertIn("Assistant: An independent answer.", output)
-        self.assertIn("BM25 + mLateOn retrieves source passages for the configured LLM.", output)
+        self.assertIn("The configured LLM plans source-linked searches; BM25 + mLateOn retrieves the passages.", output)
         self.assertIn("Search indexes are prepared when needed and reused for later questions.", output)
         self.assertEqual(self.preparation.call_count, 3)
         self.assertEqual(output.count("Supported formats (UTF-8):"), 2)

@@ -1,6 +1,8 @@
 # BM25 + body-only mLateOn
 
-**This is the default retrieval method and the current development baseline.**
+**This is the retained fast baseline and the search component used by the final
+[planned hybrid](../planned_hybrid/README.md).** The final workflow adds one
+configured-LLM planning call before these searches.
 It combines body-only word search with mLateOn token-level matching, using the
 fixed fusion settings and context allowance below. Earlier methods and saved
 results remain available as comparisons.

@@ -10,11 +10,13 @@ from pathlib import Path
 
 from .context import build_context
 from .prompts import build_messages
-from .retrieval import hybrid_bm25_mlateon as search
+from .retrieval import hybrid_bm25_mlateon as representations
+from .retrieval import planned_hybrid as search
 
 # Experiments can substitute this pair of functions without changing the
-# context, prompt or answering model. The default pair uses BM25 + mLateOn.
-retrieve = search.retrieve
+# context, prompt or answering model. The final method returns its existing
+# planner trace as well as passages; older experiment hooks return bare lists.
+retrieve = search.retrieve_with_details
 
 
 def prepare(instance_path: Path) -> dict:
@@ -26,8 +28,8 @@ def prepare(instance_path: Path) -> dict:
     unchanged and keeps index construction outside question retrieval timing.
     """
     started = time.perf_counter()
-    word_record = search.word_search.prepare(instance_path)
-    mlate_record = search.mlate_search.prepare(instance_path)
+    word_record = representations.word_search.prepare(instance_path)
+    mlate_record = representations.mlate_search.prepare(instance_path)
     record = search.prepare(instance_path)
     record["components"] = {"bm25": word_record, "mlateon": mlate_record}
     record["reused"] = word_record["reused"] and mlate_record["reused"]
@@ -62,9 +64,19 @@ def answer_question(question: str, instance_path: Path) -> dict:
     # those artifacts. Construction/model loading is not retrieval latency.
     prepare(instance_path)
     retrieval_started = time.perf_counter()
-    # Stop this timer before context construction or the answering model call.
-    passages = retrieve(question, instance_path)
+    # This includes the planner and every local branch search. Stop before
+    # context construction or the answering call. Keep the old list hook usable
+    # for the preserved baseline experiments; only the final method adds a trace.
+    retrieved = retrieve(question, instance_path)
+    if isinstance(retrieved, dict):
+        passages = retrieved["passages"]
+        retrieval_details = retrieved["diagnostics"]
+    else:
+        passages = retrieved
+        retrieval_details = None
     retrieval_elapsed_seconds = time.perf_counter() - retrieval_started
+    planning_calls = (retrieval_details["planning"]["stats"]["model_calls"]
+                      if retrieval_details is not None else 0)
     context = build_context(question, passages)
     messages = build_messages(context)
 
@@ -85,19 +97,26 @@ def answer_question(question: str, instance_path: Path) -> dict:
         # messages in the query record, using the same data as the model request.
         "context": context,
         "messages": messages,
+        # The common recorder and benchmark retain this exact planner trace.
+        # Planner usage stays separate from historical answering-token metrics.
+        "retrieval": retrieval_details,
         "finish_reason": reply.finish_reason,
         "response_id": reply.response_id,
         "stats": {
             "elapsed_seconds": time.perf_counter() - started,
             "retrieval_elapsed_seconds": retrieval_elapsed_seconds,
             "model_elapsed_seconds": reply.elapsed_seconds,
-            "model_calls": 1,
+            "model_calls": 1 + planning_calls,
+            "answer_model_calls": 1,
+            "planning_model_calls": planning_calls,
             # Count the retrieval invocation even when the selected method is
             # blank and returns no passages.
             "search_calls": 1,
             "provider": reply.provider,
             "requested_model": reply.requested_model,
             "model": reply.model,
+            # These are answering-only tokens, as in every saved comparison.
+            # The planner's tokens/provider/time are in retrieval.planning.stats.
             "input_tokens": reply.input_tokens,
             "output_tokens": reply.output_tokens,
         },

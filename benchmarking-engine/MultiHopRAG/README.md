@@ -22,8 +22,7 @@ The existing instance must contain exactly this benchmark's source documents, in
 
 Both paths prepare or reuse the selected search index, ask all 2,556 questions, then score the saved responses. Every invocation saves a separate run under `data/benchmark_runs/MultiHopRAG-<run-id>/`.
 
-The active retrieval method is chosen by the import in `agent/answering/workflow.py`.
-It currently selects [128-word capped BM25](../../agent/answering/retrieval/bm25_capped_128/README.md): up to 16 passages, at most six per article, and 32-word overlap. The original [top-eight baseline](../../agent/answering/retrieval/bm25/README.md) and the [256-word capped variant](../../agent/answering/retrieval/bm25_capped/README.md) remain separate methods. Changing selection methods does not require ingesting sources again.
+The final workflow selects [Cisco-planned BM25 + mLateOn](../../agent/answering/retrieval/planned_hybrid/README.md): one source-linked planning call, original-question and requirement searches, then 16 original 128-word passages with 32-word overlap and at most six per article. Component indexes are built/reused separately from source ingestion. Exact planner outputs and usage are saved with each response. The completed 96% result belongs to the locally corrected fifty-question development set, not this full public benchmark; this full benchmark has not been rerun for the final selection.
 
 ## Python API
 
@@ -44,7 +43,7 @@ The scorecard has the five existing measurements plus answering input-token usag
 
 | Measurement | Per-question calculation | Evaluated by |
 | --- | --- | --- |
-| Retrieval time | Search and passage construction, excluding preparation and model calls | Code |
+| Retrieval time | Planning, search and passage construction, excluding index preparation and the answering call | Code |
 | Source coverage | Labelled article URLs represented by verified passages / labelled URLs expected | Code |
 | Fact coverage | Labelled source/fact pairs found in verified passages / labelled pairs expected | Code |
 | Citation integrity | Valid, used citation mappings / total citation targets | Code |

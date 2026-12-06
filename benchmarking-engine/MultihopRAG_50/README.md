@@ -22,29 +22,30 @@ The existing instance must contain exactly this benchmark's source documents, in
 
 Both paths prepare or reuse the selected search index, ask all 50 questions, then score the saved responses. Every invocation saves a separate run under `data/benchmark_runs/MultihopRAG_50-<run-id>/`.
 
-The active retrieval method is chosen by the import in `agent/answering/workflow.py`.
-It now selects [BM25 + body-only mLateOn](../../agent/answering/retrieval/hybrid_bm25_mlateon/README.md): raw top 100 from each branch, rank-fusion weights 2:1 and constant 10, then 16 passages with at most six per article. Passages are 128 words with 32-word overlap. Default preparation builds or refreshes component representations when required; compatible indexes are reused. Local mLateOn model assets and the supported Apple GPU runtime are required. Source ingestion remains separate from representation preparation. Earlier word, dense and hybrid methods remain available.
+The final method is [Cisco-planned BM25 + mLateOn](../../agent/answering/retrieval/planned_hybrid/README.md), wired through `agent/answering/workflow.py`. One question-only planner call identifies source-linked requirements; original-question and requirement searches use raw top 100 per branch, weights 2:1 and constant 10. Round-robin selection returns 16 passages with at most six per article. Passages remain 128 words with 32-word overlap. Default preparation builds or refreshes BM25/mLateOn representations when required and reuses compatible indexes. Local mLateOn assets and the supported Apple GPU runtime are required; no local generation model or reranker is used. Source ingestion remains separate from representation preparation. Earlier retrieval methods remain available.
 
-## Current reference baseline
+## Final selection and saved reference
 
-Use the unchanged saved run **`MultihopRAG_50-20261206T114014464802Z-c516eb33`**
-as the reference for subsequent development. It achieved **43/50 correct (86%)**,
-**92.06% source coverage**, **77.18% labelled-fact coverage**, **0.413 s** mean
-retrieval and **6,947.96** mean answering input tokens.
-[Open its report](../../data/benchmark_runs/MultihopRAG_50-20261206T114014464802Z-c516eb33/report.md).
+The user ended retrieval research and selected this method on **7 December
+2026**. Its unchanged saved run
+**`MultihopRAG_50-20261206T174830208647Z-5e729fce`** achieved **48/50 correct
+(96%)**, **96.63% source coverage**, **83.53% labelled-fact coverage**, and
+**7.948 s** mean retrieval including planning. Mean answering input was
+**6,916.20 tokens**; combined answering/planning input was **8,001.06 tokens**.
+[Final-method report](../../data/benchmark_runs/MultihopRAG_50-20261206T174830208647Z-5e729fce/report.md) ·
+[Cost and saved-reference comparison](../../data/benchmark_runs/MultihopRAG_50-20261206T174830208647Z-5e729fce/comparison.md).
 
-This promotion changes the default selection and comparison reference; it does
-not rerun or rewrite that experiment. Earlier saved runs, including the
-reranker's quality reference, remain historical comparisons.
+The fast BM25 + mLateOn baseline remains the unchanged **43/50** run
+`MultihopRAG_50-20261206T114014464802Z-c516eb33`. The previous reranker remains a
+**45/50** quality reference. Promotion changes the ordinary default, not any
+saved experiment, question label, scoring rule or prompt. No benchmark is rerun
+or rescored as part of the switch.
 
-The next research direction is **additive structural retrieval**: hierarchy
-first, then grounded event/relationship graphs. Keep the original sixteen
-hybrid passages and append new evidence under a separately declared allowance.
-Because adding evidence makes deterministic coverage nondecreasing, compare
-against a new flat-hybrid expansion control at the same larger token budget.
-Measure answer quality, added tokens, latency and preparation/query/answer model
-costs; do not credit structure merely for supplying more text. No hierarchical
-or graph method is implemented yet, and follow-up questions remain disabled.
+The local-planner pilot and hierarchy/reranker experiments are retained as
+research evidence. Further experiments are stopped. Follow-up questions remain
+disabled. The 96% result describes this repeatedly inspected, locally corrected
+development subset; it does not establish complete claim grounding or full-
+benchmark performance.
 
 ## Python API
 
@@ -67,7 +68,7 @@ The scorecard has the five existing measurements plus answering input-token usag
 
 | Measurement | Per-question calculation | Evaluated by |
 | --- | --- | --- |
-| Retrieval time | Search and passage construction, excluding preparation and model calls | Code |
+| Retrieval time | Planning, search and passage construction, excluding index preparation and the answering call | Code |
 | Source coverage | Labelled article URLs represented by verified passages / labelled URLs expected | Code |
 | Fact coverage | Labelled source/fact pairs found in verified passages / labelled pairs expected | Code |
 | Citation integrity | Valid, used citation mappings / total citation targets | Code |
@@ -79,6 +80,13 @@ Source and fact coverage are N/A for null questions. Citation integrity is N/A f
 Coverage uses exact labelled wording after whitespace normalization, from the correct source. Overlapping or adjacent verified spans can jointly contain a fact. Alternative wording is not automatically credited by this deterministic measurement.
 
 Citation integrity checks markers, mappings, original source metadata and exact passage locations. It does not judge whether the cited text proves the answer. There are no claim-support or synthesis scores. Efficiency measurements are retrieval time and answering input tokens. Input tokens include instructions, the question, passages, metadata and formatting; correctness-judge tokens are excluded. Missing usage is N/A, never zero. Average input-token usage includes null questions and abstentions when their usage is recorded.
+
+The ordinary response now also saves the exact planner trace under `retrieval`.
+Its `planning.stats` contains separate provider usage and time. The six existing
+scorer metrics retain their definitions; the input-token headline is still
+answering-only. `stats.model_calls` is the total of `answer_model_calls` and
+`planning_model_calls`. A failed/invalid planner attempt is counted and recorded
+before the original-question hybrid fallback; it does not trigger a retry.
 
 ## Reports and saved inputs
 
