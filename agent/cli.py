@@ -2,8 +2,8 @@
 
 Run from the project root with: .venv/bin/python -m agent.cli
 Switch between /ingest and /ask within the selected instance. Each question
-is independent and uses the shared LLM provider. Ingested documents are stored
-separately; their contents are not supplied until retrieval is implemented.
+is independent: prepare or reuse the instance's search indexes, retrieve source
+passages, and answer using the shared LLM provider.
 """
 
 from .api import KnowledgeAgent, create_instance, list_instances, open_instance
@@ -50,10 +50,11 @@ def _show_ingest_help() -> None:
 
 
 def _show_ask_help() -> None:
-    """Explain independent questions and the currently available context."""
-    print("Ask mode: enter a question for the configured LLM.")
+    """Explain independent questions, source retrieval and automatic index preparation."""
+    print("Ask mode: enter a question about this instance's documents.")
     print("Each question is independent; previous questions and answers are not included.")
-    print("Ingested document contents are not supplied to the model yet.")
+    print("BM25 + mLateOn retrieves source passages for the configured LLM.")
+    print("Search indexes are prepared when needed and reused for later questions.")
     print("Use /ingest to add documents, or /exit to leave the instance.")
 
 

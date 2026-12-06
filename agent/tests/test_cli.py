@@ -24,7 +24,11 @@ class CliTests(unittest.TestCase):
     def setUp(self):
         """Redirect the CLI's default instance root into an isolated temporary folder."""
         # CLI behavior does not depend on search ranking. Explicitly supply no
-        # passages so switching the live retriever never loads an encoder here.
+        # passages and skip preparation so the live default never loads an
+        # encoder here. A separate public-API lifecycle test covers preparation.
+        preparation = patch("agent.answering.workflow.prepare", return_value={})
+        self.preparation = preparation.start()
+        self.addCleanup(preparation.stop)
         retrieval = patch("agent.answering.workflow.retrieve", return_value=[])
         retrieval.start()
         self.addCleanup(retrieval.stop)
@@ -102,7 +106,9 @@ class CliTests(unittest.TestCase):
         self.assertNotIn("chat> ", self.prompts)
         self.assertIn("ingest> ", self.prompts)
         self.assertIn("Assistant: An independent answer.", output)
-        self.assertIn("Ingested document contents are not supplied to the model yet.", output)
+        self.assertIn("BM25 + mLateOn retrieves source passages for the configured LLM.", output)
+        self.assertIn("Search indexes are prepared when needed and reused for later questions.", output)
+        self.assertEqual(self.preparation.call_count, 3)
         self.assertEqual(output.count("Supported formats (UTF-8):"), 2)
         self.assertIn('Required: "body"', output)
         self.assertIn('Optional: "metadata"', output)

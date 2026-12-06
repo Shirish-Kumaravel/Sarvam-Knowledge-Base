@@ -220,11 +220,17 @@ class AnsweringTests(unittest.TestCase):
         self.assertEqual(first["context"][1]["results"], first_passages)
         self.assertEqual((second["stats"]["search_calls"], second["stats"]["model_calls"]), (1, 1))
 
-    def test_retrieval_time_excludes_model_time_and_is_saved_with_passage_context(self):
-        """Time only retrieval while retaining its passages and durable query statistics."""
+    def test_retrieval_time_excludes_preparation_and_model_and_is_saved_with_context(self):
+        """Time only search, keeping preparation and answering in overall elapsed time."""
         now = 10.0
         body = "The launch happened on Tuesday."
         passages = [make_passage(body, {"url": "https://example.com/launch"}, 0, len(body))]
+
+        def prepare_search(instance_path):
+            """Simulate a slower first-use index build without loading an encoder."""
+            nonlocal now
+            now += 3.0
+            return {"reused": False}
 
         def retrieve_passages(question, instance_path):
             """Advance the fake monotonic clock for retrieval without sleeping."""
@@ -240,15 +246,17 @@ class AnsweringTests(unittest.TestCase):
 
         self.provider.side_effect = complete
         with patch("agent.answering.workflow.time.perf_counter", side_effect=lambda: now), \
+                patch("agent.answering.workflow.prepare", side_effect=prepare_search) as prepare, \
                 patch("agent.answering.workflow.retrieve", side_effect=retrieve_passages) as retrieve:
             result = self.agent.ask("When was the launch?")
 
+        prepare.assert_called_once_with(self.agent.path)
         retrieve.assert_called_once_with("When was the launch?", self.agent.path)
         self.provider.assert_called_once()
         stats = result["stats"]
         self.assertEqual(stats["retrieval_elapsed_seconds"], 0.125)
         self.assertEqual(stats["model_elapsed_seconds"], 2.0)
-        self.assertEqual(stats["elapsed_seconds"], 2.125)
+        self.assertEqual(stats["elapsed_seconds"], 5.125)
         expected_context = [{"role": "user", "content": "When was the launch?"},
                             {"role": "search", "results": passages}]
         messages = self.provider.call_args.args[0]

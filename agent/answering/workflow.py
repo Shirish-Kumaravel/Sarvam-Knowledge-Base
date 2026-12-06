@@ -10,13 +10,33 @@ from pathlib import Path
 
 from .context import build_context
 from .prompts import build_messages
-# Swap this import to choose the method. Preparation stays separate from a
-# question's retrieval timer; answering only consumes {text, metadata} passages.
-from .retrieval.dense_qwen import prepare, retrieve
+from .retrieval import hybrid_bm25_mlateon as search
+
+# Experiments can substitute this pair of functions without changing the
+# context, prompt or answering model. The default pair uses BM25 + mLateOn.
+retrieve = search.retrieve
+
+
+def prepare(instance_path: Path) -> dict:
+    """Prepare the default's components, then validate their combined representation.
+
+    Each component reuses its completed index when sources and settings match.
+    New or changed sources need preparation before the strict hybrid retriever
+    can read them. Keeping that step here leaves the saved retrieval algorithm
+    unchanged and keeps index construction outside question retrieval timing.
+    """
+    started = time.perf_counter()
+    word_record = search.word_search.prepare(instance_path)
+    mlate_record = search.mlate_search.prepare(instance_path)
+    record = search.prepare(instance_path)
+    record["components"] = {"bm25": word_record, "mlateon": mlate_record}
+    record["reused"] = word_record["reused"] and mlate_record["reused"]
+    record["preparation_elapsed_seconds"] = time.perf_counter() - started
+    return record
 
 
 def prepare_search(instance_path: Path) -> dict:
-    """Prepare the selected method without asking a question or calling a model."""
+    """Prepare the selected method without asking a question or calling the answerer."""
     return prepare(instance_path)
 
 
@@ -37,10 +57,14 @@ def answer_question(question: str, instance_path: Path) -> dict:
     if not isinstance(question, str) or not question.strip():
         raise ValueError("The message must be a non-empty string")
     started = time.perf_counter()
-    # Retrieval is the first timed stage. Stop its timer before constructing
-    # context or calling the model, so scoring can compare retrieval alone.
+    # Direct CLI/API questions also work after first ingestion or adding data.
+    # Benchmarks prepare explicitly before their questions; this then reuses
+    # those artifacts. Construction/model loading is not retrieval latency.
+    prepare(instance_path)
+    retrieval_started = time.perf_counter()
+    # Stop this timer before context construction or the answering model call.
     passages = retrieve(question, instance_path)
-    retrieval_elapsed_seconds = time.perf_counter() - started
+    retrieval_elapsed_seconds = time.perf_counter() - retrieval_started
     context = build_context(question, passages)
     messages = build_messages(context)
 

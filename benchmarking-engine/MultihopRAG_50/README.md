@@ -23,7 +23,28 @@ The existing instance must contain exactly this benchmark's source documents, in
 Both paths prepare or reuse the selected search index, ask all 50 questions, then score the saved responses. Every invocation saves a separate run under `data/benchmark_runs/MultihopRAG_50-<run-id>/`.
 
 The active retrieval method is chosen by the import in `agent/answering/workflow.py`.
-It currently selects [128-word capped BM25](../../agent/answering/retrieval/bm25_capped_128/README.md): up to 16 passages, at most six per article, and 32-word overlap. The original [top-eight baseline](../../agent/answering/retrieval/bm25/README.md) and the [256-word capped variant](../../agent/answering/retrieval/bm25_capped/README.md) remain separate methods. Changing selection methods does not require ingesting sources again.
+It now selects [BM25 + body-only mLateOn](../../agent/answering/retrieval/hybrid_bm25_mlateon/README.md): raw top 100 from each branch, rank-fusion weights 2:1 and constant 10, then 16 passages with at most six per article. Passages are 128 words with 32-word overlap. Default preparation builds or refreshes component representations when required; compatible indexes are reused. Local mLateOn model assets and the supported Apple GPU runtime are required. Source ingestion remains separate from representation preparation. Earlier word, dense and hybrid methods remain available.
+
+## Current reference baseline
+
+Use the unchanged saved run **`MultihopRAG_50-20261206T114014464802Z-c516eb33`**
+as the reference for subsequent development. It achieved **43/50 correct (86%)**,
+**92.06% source coverage**, **77.18% labelled-fact coverage**, **0.413 s** mean
+retrieval and **6,947.96** mean answering input tokens.
+[Open its report](../../data/benchmark_runs/MultihopRAG_50-20261206T114014464802Z-c516eb33/report.md).
+
+This promotion changes the default selection and comparison reference; it does
+not rerun or rewrite that experiment. Earlier saved runs, including the
+reranker's quality reference, remain historical comparisons.
+
+The next research direction is **additive structural retrieval**: hierarchy
+first, then grounded event/relationship graphs. Keep the original sixteen
+hybrid passages and append new evidence under a separately declared allowance.
+Because adding evidence makes deterministic coverage nondecreasing, compare
+against a new flat-hybrid expansion control at the same larger token budget.
+Measure answer quality, added tokens, latency and preparation/query/answer model
+costs; do not credit structure merely for supplying more text. No hierarchical
+or graph method is implemented yet, and follow-up questions remain disabled.
 
 ## Python API
 
@@ -38,7 +59,7 @@ result = run_benchmark(instance_id="INSTANCE_ID")
 
 Omit `instance_id` to create and ingest a new instance. The function returns run information, including `instance_id`, `instance_reused`, `run_dir`, status, and response/scoring counts. The CLI calls this same function.
 
-The earlier 74% BM25 result predates the question/evidence repairs and the simplified scorer. Keep it as a historical result; run the current benchmark for a comparable new baseline. Do not regenerate historical reports with changed reference labels.
+The earlier 74% BM25 result predates the question/evidence repairs and the simplified scorer. Keep it as a historical result; the current reference above uses the repaired questions and current scorer. Do not regenerate historical reports with changed reference labels.
 
 ## Scoring
 
