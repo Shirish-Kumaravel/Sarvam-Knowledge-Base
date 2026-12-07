@@ -39,7 +39,7 @@ Omit `instance_id` to create and ingest a new instance. The function returns run
 
 ## Scoring
 
-The scorecard has the five existing measurements plus answering input-token usage:
+The scorecard separates retrieval, answer quality, input-token usage and citation diagnostics:
 
 | Measurement | Per-question calculation | Evaluated by |
 | --- | --- | --- |
@@ -47,6 +47,7 @@ The scorecard has the five existing measurements plus answering input-token usag
 | Source coverage | Labelled article URLs represented by verified passages / labelled URLs expected | Code |
 | Fact coverage | Labelled source/fact pairs found in verified passages / labelled pairs expected | Code |
 | Citation integrity | Valid, used citation mappings / total citation targets | Code |
+| Distinct cited documents | Unique article URLs among valid, used citations | Code |
 | Answer correctness | Correct or incorrect compared with the reference answer | Correctness judge, except deterministic abstentions |
 | Input tokens | Provider-reported tokens in the entire answering request | Code; whole-run mean over questions with recorded usage |
 

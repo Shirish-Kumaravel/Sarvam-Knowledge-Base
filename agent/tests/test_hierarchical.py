@@ -19,6 +19,7 @@ import unittest
 from unittest.mock import patch
 
 from agent import create_instance
+from agent.answering import workflow
 from agent.answering.context import build_context
 from agent.answering.prompts import build_messages
 from agent.answering.retrieval import (
@@ -176,11 +177,11 @@ class HierarchicalMethodTests(unittest.TestCase):
         self.assertTrue(method.retrieve("comet", self.agent.path))
         self.provider.assert_not_called()
 
-    def test_new_method_does_not_change_hybrid_default_or_existing_component_indexes(self):
+    def test_new_method_does_not_change_selected_default_or_existing_component_indexes(self):
         """An experimental preparation cannot switch ordinary agents or rewrite baselines."""
         self._ingest_examples()
+        selected = workflow.retrieve
         default_record = self.agent.prepare_search()
-        self.assertEqual(default_record["method"], "hybrid_bm25_mlateon")
         baseline_paths = [self.agent.path / "retrieval/bm25_capped_128",
                           self.agent.path / "retrieval/late_interaction_mlateon"]
         before = [self._snapshot(path) for path in baseline_paths]
@@ -190,7 +191,8 @@ class HierarchicalMethodTests(unittest.TestCase):
                              side_effect=AssertionError("Unexpected passage-retriever query")):
             self.assertTrue(method.retrieve("comet", self.agent.path))
         self.assertEqual([self._snapshot(path) for path in baseline_paths], before)
-        self.assertEqual(self.agent.prepare_search()["method"], "hybrid_bm25_mlateon")
+        self.assertIs(workflow.retrieve, selected)
+        self.assertEqual(self.agent.prepare_search()["method"], default_record["method"])
         self.assertEqual([self._snapshot(path) for path in baseline_paths], before)
 
     def test_model_identity_changes_are_rejected_before_query_encoding(self):

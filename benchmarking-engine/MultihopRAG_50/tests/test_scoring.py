@@ -153,6 +153,47 @@ class ScoringTests(unittest.TestCase):
         self.assertIn("no citation entry", checks["[2]"]["reason"])
         self.assertIn("not used", checks["[3]"]["reason"])
 
+    def test_document_count_uses_only_valid_used_citations_and_unique_article_urls(self):
+        """Two cited passages or versions of one article still count as one document."""
+        first, second = self.passage(0), self.passage(1)
+        other_region = self.passage(0, "First fact.")
+        revised = {"body": "An updated article.", "metadata": deepcopy(self.documents[0]["metadata"])}
+        self.documents.append(revised)
+        version = self.passage(2)
+        forged = deepcopy(second["metadata"])
+        forged["location"]["document_sha256"] = "not-an-original-source"
+        saved = response([first, second, other_region, version],
+                         answer="Tuesday.[1][2][3][4][5]",
+                         citations={"[1]": first["metadata"], "[2]": other_region["metadata"],
+                                    "[3]": version["metadata"], "[4]": forged,
+                                    "[6]": second["metadata"]})
+        original = deepcopy(saved)
+        result = self.score(saved)["citation_integrity"]
+        self.assertEqual(result["distinct_cited_document_count"], 1)
+        self.assertEqual(result["valid_citation_count"], 3)
+        self.assertEqual(saved, original)
+        saved["answer"] = json.dumps({"answer": "Tuesday.[1][2]",
+                                     "citations": {"[1]": first["metadata"], "[2]": second["metadata"]}})
+        self.assertEqual(self.score(saved)["citation_integrity"]["distinct_cited_document_count"], 2)
+
+    def test_document_count_separates_zero_unknown_and_abstention(self):
+        """Missing citations measure zero; malformed answers stay unknown and nulls are separate."""
+        no_citations = self.score(response([self.passage(0)], answer="Tuesday", citations={}))
+        abstention = self.score(response([], answer=None), reference(null=True))
+        invalid = response([])
+        invalid["answer"] = "malformed JSON"
+        malformed = self.score(invalid)
+        self.assertEqual(no_citations["citation_integrity"]["distinct_cited_document_count"], 0)
+        self.assertEqual(abstention["citation_integrity"]["distinct_cited_document_count"], 0)
+        self.assertIsNone(malformed["citation_integrity"]["distinct_cited_document_count"])
+        # Historical records remain unknown instead of becoming measured zeros.
+        old = deepcopy(no_citations)
+        old["citation_integrity"].pop("distinct_cited_document_count")
+        group = scoring.summarize_scores([no_citations, abstention, malformed, old],
+                                         [reference(), reference(null=True), reference(), reference()])["overall"]
+        self.assertEqual(group["cited_documents"],
+                         {"assessed_answer_count": 1, "mean": 0, "at_least_two_count": 0})
+
     def test_invalid_marker_or_metadata_is_citation_failure_not_answer_failure(self):
         """Malformed individual pointers do not invoke semantic citation judging."""
         for marker, value in (("[x]", self.passage(0)["metadata"]), ("[1]", "not metadata")):

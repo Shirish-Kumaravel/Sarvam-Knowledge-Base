@@ -8,3 +8,8 @@ __pycache__/
 /data/instances/
 /data/benchmark_runs/
 /data/models/
+
+# Local research notes and assignment; excluded from the submission.
+/story.md
+/research_progress.md
+/Sarvam_Knowledge_Base_Take_Home.pdf

@@ -158,9 +158,10 @@ def _questions(info: dict, references: list[dict], responses: list[dict], scores
 
 
 def _overview(overall: dict) -> list[str]:
-    """Render the five agreed metrics and input usage from saved summary values."""
+    """Render saved quality, efficiency and citation diagnostics without recomputation."""
     retrieval = _mapping(overall.get("retrieval"))
     integrity = _mapping(overall.get("citation_integrity"))
+    cited = _mapping(overall.get("cited_documents"))
     usage = _mapping(overall.get("input_tokens"))
     return _table(("Metric", "Result", "Included measurements"), [
         ("Retrieval time", _milliseconds(retrieval.get("mean_retrieval_elapsed_seconds")),
@@ -173,6 +174,10 @@ def _overview(overall: dict) -> list[str]:
          "Mean per question; " + _count(retrieval.get("evidence_question_count")) + " answerable questions measured"),
         ("Citation integrity", _percent(integrity.get("rate")),
          "Mean per question; " + _count(integrity.get("assessed_question_count")) + " applicable responses"),
+        ("Distinct cited documents", _average_tokens(cited.get("mean")),
+         "Mean per non-abstaining answer; " + _count(cited.get("assessed_answer_count")) + " measured"),
+        ("Answers citing at least two documents", _ratio(cited, "at_least_two_count", "assessed_answer_count"),
+         "Valid, used citations; document diversity does not establish claim support"),
         ("Answer accuracy", _percent(overall.get("answer_accuracy")),
          _ratio(overall, "correct_answer_count", "question_count") + " correct; includes null questions"),
     ])
@@ -191,6 +196,8 @@ def _scoring(score: dict) -> list[str]:
          _ratio(retrieval, "retrieved_expected_fact_count", "expected_fact_count")),
         ("Citation integrity", _percent(integrity.get("rate")),
          _ratio(integrity, "valid_citation_count", "citation_count")),
+        ("Distinct cited documents", _count(integrity.get("distinct_cited_document_count")),
+         "Unique articles with valid, used citations"),
         ("Answer correctness", _decision(score.get("answer_correct")), "—"),
     ]), "**Status:** " + _text(score.get("status", "not_scored")), ""]
 
@@ -225,9 +232,10 @@ def _question_results(rows: list[dict]) -> list[str]:
                        _percent(retrieval.get("source_coverage")),
                        _percent(retrieval.get("fact_coverage")),
                        _percent(integrity.get("rate")),
+                       _count(integrity.get("distinct_cited_document_count")),
                        _decision(score.get("answer_correct"))))
     return _table(("Question", "Retrieval time", "Input tokens", "Source coverage", "Fact coverage",
-                   "Citation integrity", "Answer correctness"), values)
+                   "Citation integrity", "Cited documents", "Answer correctness"), values)
 
 
 def _question_detail(row: dict) -> list[str]:

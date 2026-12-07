@@ -64,7 +64,7 @@ The earlier 74% BM25 result predates the question/evidence repairs and the simpl
 
 ## Scoring
 
-The scorecard has the five existing measurements plus answering input-token usage:
+The scorecard separates retrieval, answer quality, input-token usage and citation diagnostics:
 
 | Measurement | Per-question calculation | Evaluated by |
 | --- | --- | --- |
@@ -72,6 +72,7 @@ The scorecard has the five existing measurements plus answering input-token usag
 | Source coverage | Labelled article URLs represented by verified passages / labelled URLs expected | Code |
 | Fact coverage | Labelled source/fact pairs found in verified passages / labelled pairs expected | Code |
 | Citation integrity | Valid, used citation mappings / total citation targets | Code |
+| Distinct cited documents | Unique article URLs among valid, used citations | Code |
 | Answer correctness | Correct or incorrect compared with the reference answer | Correctness judge, except deterministic abstentions |
 | Input tokens | Provider-reported tokens in the entire answering request | Code; whole-run mean over questions with recorded usage |
 
@@ -87,6 +88,24 @@ scorer metrics retain their definitions; the input-token headline is still
 answering-only. `stats.model_calls` is the total of `answer_model_calls` and
 `planning_model_calls`. A failed/invalid planner attempt is counted and recorded
 before the original-question hybrid fallback; it does not trigger a retry.
+
+## Offline citation audit
+
+To rebuild the packaged saved results from a clean checkout, without credentials or model files:
+
+```sh
+python3 benchmarking-engine/MultihopRAG_50/reproduce.py
+```
+
+See [offline reproducibility](reproducibility/README.md) for the bundled evidence, verification rules and output locations. This recomputes metrics using original saved judge replies; it does not run the answering model or retrieval again.
+
+```sh
+.venv/bin/python benchmarking-engine/MultihopRAG_50/citation_audit.py
+```
+
+This reads saved responses from compatible runs, including paired-answer replays and partial runs, and reuses the existing citation checker. It makes no model, retrieval or judge calls. Simulated demonstrations and incompatible corpora are excluded. Original answers, scores and reports remain unchanged; a separate `data/benchmark_runs/MultihopRAG_50-citation-audit-<timestamp>/` contains the audit report, question-level checks and preservation hashes.
+
+Counts refer to unique articles, not passages or publishers. Abstentions are separate; malformed answers have an unknown count. Future benchmark reports include the count per question and its mean over assessed non-abstaining answers. Older scores lacking the field remain N/A unless separately audited. Neither citation integrity nor document count establishes semantic claim support.
 
 ## Reports and saved inputs
 

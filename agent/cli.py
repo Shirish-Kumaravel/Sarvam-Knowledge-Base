@@ -2,9 +2,15 @@
 
 Run from the project root with: .venv/bin/python -m agent.cli
 Switch between /ingest and /ask within the selected instance. Each question
-is independent: prepare or reuse the instance's search indexes, retrieve source
-passages, and answer using the shared LLM provider.
+is independent. Entering /ask prepares or reuses search indexes before accepting
+questions, then answering retrieves passages and uses the shared LLM provider.
 """
+
+from contextlib import redirect_stdout
+import io
+from itertools import cycle
+import sys
+from threading import Event, Thread
 
 from .api import KnowledgeAgent, create_instance, list_instances, open_instance
 from .answering.workflow import AnsweringError
@@ -47,15 +53,57 @@ def _show_ingest_help() -> None:
     print("  ingest> data/documents.jsonl")
     print("Paths with spaces work with or without surrounding quotes.")
     print("Each successful file submission creates one batch; document and batch IDs are assigned automatically.")
+    print("When finished, enter /ask to prepare search and start asking questions.")
+
+
+def _prepare_for_ask(instance: KnowledgeAgent) -> None:
+    """Prepare on the calling thread while a terminal-only spinner shows progress.
+
+    Local model preparation stays on the main thread. Only the display runs in
+    the background, and it always stops before the next prompt or error message.
+    Redirected output gets one readable line instead of carriage-return frames.
+    """
+    output = sys.stdout
+    if not output.isatty():
+        print("Preparing...", flush=True)
+        instance.prepare_search()
+        return
+
+    stopped = Event()
+    label = " Preparing..."
+
+    def animate() -> None:
+        """Update the spinner until preparation finishes, fails or is interrupted."""
+        for frame in cycle("/-\\|"):
+            if stopped.wait(0.1):
+                return
+            output.write(f"\r{frame}{label}")
+            output.flush()
+
+    # Show a frame immediately, even when an existing index is reused quickly.
+    output.write(f"|{label}")
+    output.flush()
+    spinner = Thread(target=animate, daemon=True)
+    spinner.start()
+    try:
+        # Index builders may print batch counts. Keep the interactive display
+        # on one line; API preparation records still retain the completed stats.
+        with redirect_stdout(io.StringIO()):
+            instance.prepare_search()
+    finally:
+        stopped.set()
+        spinner.join()
+        output.write("\r" + " " * (1 + len(label)) + "\r")
+        output.flush()
 
 
 def _show_ask_help() -> None:
-    """Explain independent questions, source retrieval and automatic index preparation."""
+    """Explain independent questions once preparation has succeeded."""
     print("Ask mode: enter a question about this instance's documents.")
     print("Each question is independent; previous questions and answers are not included.")
     print("The configured LLM plans source-linked searches; BM25 + mLateOn retrieves the passages.")
     print("The LLM then answers from those passages. Invalid plans use the original-question search.")
-    print("Search indexes are prepared when needed and reused for later questions.")
+    print("Search is prepared. Questions reuse compatible indexes.")
     print("Use /ingest to add documents, or /exit to leave the instance.")
 
 
@@ -77,6 +125,13 @@ def _interact(instance: KnowledgeAgent) -> None:
             _show_ingest_help()
             continue
         if entered == "/ask":
+            if mode == "ingest":
+                try:
+                    _prepare_for_ask(instance)
+                except Exception as error:
+                    _show_error(error)
+                    print("Still in ingest mode. Fix the problem and enter /ask to try again.")
+                    continue
             mode = "ask"
             _show_ask_help()
             continue

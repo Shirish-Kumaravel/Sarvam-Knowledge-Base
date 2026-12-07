@@ -1,7 +1,8 @@
 """Exercise CLI instance selection, mode switching, and source ingestion.
 
-The terminal must call the same instance and ingestion API as Python callers.
-Ask mode calls the answering API; all model replies in these tests are simulated.
+The terminal must prepare before accepting questions, retain ingest mode after
+preparation errors, and stop its spinner even on interruption. Model work is
+simulated; source storage and instance lifecycle use temporary real files.
 """
 
 import io
@@ -11,10 +12,11 @@ import tempfile
 import unittest
 from contextlib import closing, redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
+from threading import Event, current_thread, enumerate as active_threads
+from unittest.mock import Mock, patch
 
 from agent import create_instance, list_instances, open_instance
-from agent.cli import main
+from agent.cli import _prepare_for_ask, main
 from llm_provider import LLMResponse
 
 
@@ -107,8 +109,10 @@ class CliTests(unittest.TestCase):
         self.assertIn("ingest> ", self.prompts)
         self.assertIn("Assistant: An independent answer.", output)
         self.assertIn("The configured LLM plans source-linked searches; BM25 + mLateOn retrieves the passages.", output)
-        self.assertIn("Search indexes are prepared when needed and reused for later questions.", output)
-        self.assertEqual(self.preparation.call_count, 3)
+        self.assertIn("Search is prepared. Questions reuse compatible indexes.", output)
+        # Two mode transitions prepare explicitly; the three questions retain
+        # the API's existing freshness check and reuse their representations.
+        self.assertEqual(self.preparation.call_count, 5)
         self.assertEqual(output.count("Supported formats (UTF-8):"), 2)
         self.assertIn('Required: "body"', output)
         self.assertIn('Optional: "metadata"', output)
@@ -116,6 +120,97 @@ class CliTests(unittest.TestCase):
             # Exactly one batch proves that the valid file path entered while
             # in ask mode was not accidentally treated as an ingestion request.
             self.assertEqual(database.execute("SELECT COUNT(*) FROM batches").fetchone()[0], 1)
+
+    def test_each_ingest_to_ask_transition_prepares_before_the_question_prompt(self):
+        """Prepare both the initial collection and later ingestions, once per transition."""
+        source = self.root / "new notes.txt"
+        source.write_text("A newly ingested document.", encoding="utf-8")
+        prepared_counts = []
+
+        def prepare(instance_path):
+            """Observe the actual stored collection at each explicit preparation."""
+            with closing(sqlite3.connect(instance_path / "source.sqlite3")) as database:
+                prepared_counts.append(database.execute("SELECT COUNT(*) FROM documents").fetchone()[0])
+            return {}
+
+        self.preparation.side_effect = prepare
+        with patch("llm_provider.call_llm") as model:
+            exit_code, output = self.run_cli([
+                "", "/ask", "/ask", "/ingest", str(source), "/ask", "/exit",
+            ])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(prepared_counts, [0, 1])
+        self.assertEqual(output.count("Preparing..."), 2)
+        self.assertLess(output.index("Preparing..."), output.index("Ask mode:"))
+        self.assertIn("ask> ", self.prompts)
+        model.assert_not_called()
+
+    def test_failed_preparation_stays_in_ingest_mode_and_can_be_retried(self):
+        """A failed mode switch accepts another source file before preparation is retried."""
+        source = self.root / "recovery.txt"
+        source.write_text("Stored after failed preparation.", encoding="utf-8")
+        self.preparation.side_effect = [ValueError("Missing local model"), {}]
+        with patch("llm_provider.call_llm") as model:
+            exit_code, output = self.run_cli(["", "/ask", str(source), "/ask", "/exit"])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(self.prompts, ["Instance [new]: ", "ingest> ", "ingest> ",
+                                        "ingest> ", "ask> "])
+        self.assertIn("Missing local model", output)
+        self.assertIn("Still in ingest mode", output)
+        self.assertEqual(output.count("Ask mode:"), 1)
+        self.assertEqual(list_instances(instances_dir=self.instances)[0]["document_count"], 1)
+        model.assert_not_called()
+
+    def test_terminal_spinner_stops_and_preparation_stays_on_the_calling_thread(self):
+        """Success, preparation errors and Ctrl-C all clean up the live progress display."""
+        class TerminalOutput(io.StringIO):
+            """Exercise the terminal display without requiring an interactive test runner."""
+
+            def __init__(self):
+                """Record an animation frame so the test need not guess a sleep duration."""
+                super().__init__()
+                self.animated = Event()
+
+            def isatty(self):
+                """Report a terminal so the real spinner thread is exercised."""
+                return True
+
+            def write(self, text):
+                """Signal when the background display advances past its initial frame."""
+                count = super().write(text)
+                if text.startswith("\r") and "Preparing..." in text:
+                    self.animated.set()
+                return count
+
+        for failure in (None, ValueError("Cannot prepare"), KeyboardInterrupt()):
+            with self.subTest(failure=type(failure).__name__):
+                output = TerminalOutput()
+                caller = current_thread()
+                existing_threads = set(active_threads())
+                spinner_threads = []
+
+                def prepare():
+                    """Check progress is visible while model preparation stays on this thread."""
+                    self.assertIs(current_thread(), caller)
+                    self.assertIn("| Preparing...", output.getvalue())
+                    spinner_threads.extend(set(active_threads()) - existing_threads)
+                    print("Internal preparation progress")
+                    if failure is not None:
+                        raise failure
+                    self.assertTrue(output.animated.wait(timeout=2))
+
+                instance = Mock(prepare_search=Mock(side_effect=prepare))
+                with redirect_stdout(output):
+                    if failure is None:
+                        _prepare_for_ask(instance)
+                    else:
+                        with self.assertRaises(type(failure)):
+                            _prepare_for_ask(instance)
+                instance.prepare_search.assert_called_once_with()
+                self.assertTrue(spinner_threads)
+                self.assertTrue(all(not thread.is_alive() for thread in spinner_threads))
+                self.assertNotIn("Internal preparation progress", output.getvalue())
+                self.assertTrue(output.getvalue().endswith("\r" + " " * len("| Preparing...") + "\r"))
 
     def test_eof_and_keyboard_interrupt_exit_cleanly_with_saved_instance(self):
         """Leaving the ingestion prompt must preserve the instance just created."""

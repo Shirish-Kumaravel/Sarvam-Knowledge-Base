@@ -211,11 +211,11 @@ class LexicalHierarchyTests(unittest.TestCase):
         previous = {name: self._snapshot(self.agent.path / "retrieval" / name)
                     for name in ("bm25_capped_128", "late_interaction_mlateon")}
         selected = workflow.retrieve
+        selected_preparation = workflow.prepare
         method.prepare(self.agent.path)
         self.assertTrue(method.retrieve("quasaranchor", self.agent.path))
         self.assertIs(workflow.retrieve, selected)
-        self.assertEqual(selected.__module__,
-                         "agent.answering.retrieval.hybrid_bm25_mlateon")
+        self.assertIs(workflow.prepare, selected_preparation)
         self.assertEqual(previous, {name: self._snapshot(self.agent.path / "retrieval" / name)
                                    for name in previous})
 

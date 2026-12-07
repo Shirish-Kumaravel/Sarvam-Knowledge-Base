@@ -1,0 +1,78 @@
+{
+  "repository": "lightonai/mLateOn",
+  "supplied_by": "https://github.com/Shirish-Kumaravel/sarvam-knowledge.git",
+  "supplier_commit": "8bb2c979bd3e036d27bcbaff5eb000a81d67ea01",
+  "upstream_revision": "bbd883ae1fadb563056ff73b1061ae8172a3fcda",
+  "files": [
+    {
+      "file": "1_Dense/config.json",
+      "bytes": 160,
+      "sha256": "95ab26aeb95fc3d7cc1694d7a860150d70a952dcaad0b84a698594b83834ee20"
+    },
+    {
+      "file": "1_Dense/model.safetensors",
+      "bytes": 9437360,
+      "sha256": "ea7543f3eb4be49cb9061b45e3e5898786f729b8a90dfe59e01e8bde70ccbc2b"
+    },
+    {
+      "file": "2_Dense/config.json",
+      "bytes": 160,
+      "sha256": "5bc031962f62ec27de4a2a6b586ba0658dfff3749fd318c3332c69b0c8e928d2"
+    },
+    {
+      "file": "2_Dense/model.safetensors",
+      "bytes": 9437360,
+      "sha256": "84d89c6b79918d4c944fe4da88e1cccb7daab85bd7b53d16c9619006a656b5a1"
+    },
+    {
+      "file": "3_Dense/config.json",
+      "bytes": 160,
+      "sha256": "501861dc63acde2428c2ee3a862978c3cb81f2bf289504d533a5d3d4039cc115"
+    },
+    {
+      "file": "3_Dense/model.safetensors",
+      "bytes": 393304,
+      "sha256": "d18d32c042cc76f53e3c7dd9fa220a1f380237a066d0c48e6b1139ddcbac8d60"
+    },
+    {
+      "file": "README.md",
+      "bytes": 24765,
+      "sha256": "f717bcc95403bb71d160d56c2cf2615f49f4b3b4f9b10cefccc4f0d71af30446"
+    },
+    {
+      "file": "config.json",
+      "bytes": 1932,
+      "sha256": "636ffacfec7bd4ba79f3cf61fb58dd2f4a6db2f86bc6f68f311f86891d93092d"
+    },
+    {
+      "file": "config_sentence_transformers.json",
+      "bytes": 470,
+      "sha256": "5ec5cbd5287ddd4590d0260f8570b8c8466d44f179da2b57527c96c842a5bbba"
+    },
+    {
+      "file": "model.safetensors",
+      "bytes": 1227777920,
+      "sha256": "f72148b87da45a9d94cca3dae9571fbd652c6803d381f67a6460418212af5db9"
+    },
+    {
+      "file": "modules.json",
+      "bytes": 422,
+      "sha256": "48c40af6b8d1105cefe7174e2c840281cbf14d677e28977327db0791d7de7bbc"
+    },
+    {
+      "file": "sentence_bert_config.json",
+      "bytes": 58,
+      "sha256": "a5c9d5001021337092aed614c52e31a6d9a97862b7e8f140a34b1872ee2c7f3e"
+    },
+    {
+      "file": "tokenizer.json",
+      "bytes": 34363805,
+      "sha256": "33b6ce1724e107a3298219a322b4c963fcfcb9c8661bd1f30189bdd0d36c4669"
+    },
+    {
+      "file": "tokenizer_config.json",
+      "bytes": 634,
+      "sha256": "3297d65293d8adbd769dbaabe65c2bf524b245d7ff58fea9c9d5ede2ee7aebde"
+    }
+  ]
+}

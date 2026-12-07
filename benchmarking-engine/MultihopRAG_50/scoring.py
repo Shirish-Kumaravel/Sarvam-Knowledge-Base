@@ -143,6 +143,10 @@ def _citation_integrity(parsed: dict, passages: list[dict], documents: list[dict
         elif marker not in parsed["citations"]:
             check.update(valid=False, reason="Inline marker has no citation entry.")
     valid = sum(check["valid"] for check in checks)
+    # Count articles, not markers, passages, publishers or source versions.
+    # A URL contributes only through a citation that is both used and verified.
+    cited_documents = {check["source_url"] for check in checks
+                       if check["valid"] and check["used"] and check.get("source_url")}
     total = len(checks)
     if total:
         rate = valid / total
@@ -155,6 +159,7 @@ def _citation_integrity(parsed: dict, passages: list[dict], documents: list[dict
         rate = 0.0
         reason = "The answer contains no citation markers or entries."
     return {"valid_citation_count": valid, "citation_count": total,
+            "distinct_cited_document_count": len(cited_documents),
             "rate": rate, "checks": checks, "reason": reason}
 
 
@@ -186,6 +191,7 @@ def score_response(query: str, agent_response: dict, reference: dict, documents:
                                  "elapsed_seconds": retrieval["retrieval_elapsed_seconds"]}},
         "retrieval": retrieval,
         "citation_integrity": {"valid_citation_count": None, "citation_count": None,
+                               "distinct_cited_document_count": None,
                                "rate": None, "checks": [],
                                "reason": "Not assessable: the structured response is invalid."},
         "answer_correct": None, "answer_reason": None, "judge": None,
@@ -242,6 +248,11 @@ def _summarize_group(scores: list[dict], references: list[dict]) -> dict:
     null_count = sum(reference["question_type"] == "null_query" for reference in references)
     retrieval = [score["retrieval"] for score in scores]
     citations = [score["citation_integrity"]["rate"] for score in scores]
+    # Old scores have no document count. Leave those measurements unknown;
+    # abstentions are recorded as zero per question but excluded from this mean.
+    cited_counts = [score["citation_integrity"].get("distinct_cited_document_count")
+                    for score in scores if score.get("abstained") is False]
+    measured_counts = [value for value in cited_counts if value is not None]
     # Older score records have no usage field. Exclude them from the measured
     # denominator instead of treating their unknown consumption as zero.
     input_tokens = [score.get("input_tokens") for score in scores]
@@ -263,6 +274,9 @@ def _summarize_group(scores: list[dict], references: list[dict]) -> dict:
         },
         "citation_integrity": {"assessed_question_count": sum(rate is not None for rate in citations),
                                "rate": _mean(citations)},
+        "cited_documents": {"assessed_answer_count": len(measured_counts),
+                            "mean": _mean(measured_counts),
+                            "at_least_two_count": sum(value >= 2 for value in measured_counts)},
     }
 
 

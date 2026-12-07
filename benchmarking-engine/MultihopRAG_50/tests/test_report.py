@@ -121,7 +121,7 @@ class ReportTests(unittest.TestCase):
         top = text.split("## Whole-run statistics", 1)[1].split("### Question-wise results", 1)[0]
         for name in ("Retrieval time", "Average input tokens", "Source coverage", "Fact coverage", "Citation integrity", "Answer accuracy"):
             self.assertIn("| " + name + " |", top)
-        self.assertEqual(sum(line.startswith("| ") for line in top.splitlines()), 8)
+        self.assertEqual(sum(line.startswith("| ") for line in top.splitlines()), 10)
         self.assertLess(text.index("## Whole-run statistics"), text.index("## Question 2"))
         for section, score in zip(self.sections(text), self.scores):
             order = ["### Query", "<summary>Benchmark solution</summary>",
@@ -138,7 +138,7 @@ class ReportTests(unittest.TestCase):
                              json.loads(score["inputs"]["agent_response"]["answer"]))
             self.assertIn(score["inputs"]["question"], section)
             results = section.split("### Scoring", 1)[1]
-            self.assertEqual(sum(line.startswith("| ") for line in results.splitlines()), 8)
+            self.assertEqual(sum(line.startswith("| ") for line in results.splitlines()), 9)
             for absent in ("Expected answer:", "Agent answer:", "Scoring details", "Labelled-source checks",
                            "Labelled-fact checks", "Reference source metadata", "Meaning matches the reference.",
                            "Exact correctness request"):
@@ -183,17 +183,34 @@ class ReportTests(unittest.TestCase):
         overview, remaining = text.split("### Question-wise results", 1)
         table = remaining.split("<details>", 1)[0]
         rows = [line for line in table.splitlines() if line.startswith("| ")]
-        self.assertEqual(rows[0], "| Question | Retrieval time | Input tokens | Source coverage | Fact coverage | Citation integrity | Answer correctness |")
+        self.assertEqual(rows[0], "| Question | Retrieval time | Input tokens | Source coverage | Fact coverage | Citation integrity | Cited documents | Answer correctness |")
         self.assertEqual(len(rows), 4)
         cells = [[cell.strip() for cell in row.split("|")[1:-1]] for row in rows[2:]]
         self.assertRegex(cells[0][0], r"2")
         self.assertRegex(cells[1][0], r"1")
-        self.assertEqual(cells[0][1:], ["12.0 ms", "1111", "50.0%", "50.0%", "100.0%", "Correct"])
-        self.assertEqual(cells[1][1:], ["25.0 ms", "1111", "25.0%", "0.0%", "50.0%", "Incorrect"])
+        self.assertEqual(cells[0][1:], ["12.0 ms", "1111", "50.0%", "50.0%", "100.0%", "N/A", "Correct"])
+        self.assertEqual(cells[1][1:], ["25.0 ms", "1111", "25.0%", "0.0%", "50.0%", "N/A", "Incorrect"])
         self.assertIn("37.5%", overview)
         self.assertIn("62.5%", overview)
         self.assertIn("75.0%", overview)
         self.assertLess(text.index("### Question-wise results"), text.index("## Question 2"))
+
+    def test_cited_document_count_uses_saved_question_values_and_summary(self):
+        """Counts appear in the headline, question table and details without recomputation."""
+        scores = deepcopy(self.scores)
+        scores[0]["citation_integrity"]["distinct_cited_document_count"] = 2
+        scores[1]["citation_integrity"]["distinct_cited_document_count"] = 1
+        saved = summary()
+        saved["overall"]["cited_documents"] = {
+            "assessed_answer_count": 2, "mean": 1.5, "at_least_two_count": 1}
+        self.write("scores.jsonl", scores, lines=True)
+        self.write("summary.json", saved)
+        text = self.render()
+        self.assertIn("| Distinct cited documents | 1.5 |", text)
+        self.assertIn("| Answers citing at least two documents | 1 / 2 |", text)
+        second, first = self.sections(text)
+        self.assertIn("| Distinct cited documents | 2 |", second)
+        self.assertIn("| Distinct cited documents | 1 |", first)
 
     def test_full_raw_inputs_survive_unicode_long_text_nested_metadata_and_fences(self):
         """Decoded input blocks preserve the complete saved objects, not interpretations."""
@@ -290,7 +307,7 @@ class ReportTests(unittest.TestCase):
         question_table = text.split("### Question-wise results", 1)[1].split("<details>", 1)[0]
         rows = [line for line in question_table.splitlines() if line.startswith("| ")][2:]
         pending = [cell.strip() for cell in rows[1].split("|")[1:-1]]
-        self.assertEqual(pending[1:], ["N/A", "N/A", "N/A", "N/A", "N/A", "Not graded"])
+        self.assertEqual(pending[1:], ["N/A", "N/A", "N/A", "N/A", "N/A", "N/A", "Not graded"])
         self.assertEqual(self.blocks(second)["Agent response"]["answer"],
                          json.loads(scores[0]["inputs"]["agent_response"]["answer"]))
         self.assertEqual(self.blocks(first)["Benchmark solution"], self.references[0])
