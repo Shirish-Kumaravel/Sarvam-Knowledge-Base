@@ -31,8 +31,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:600px){
   .controls{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column;justify-content:center;gap:6px}
   .controls>.controls-group:first-child{display:none}
-  .controls-group{justify-content:center;max-width:100%}
-  .controls button{min-width:44px;min-height:44px;padding:9px 10px}
+  .controls-group{justify-content:center;max-width:100%;min-width:0}
+  .controls>.controls-group:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px}
+  .controls>.controls-group:last-child button{width:100%}
+  .controls button{min-width:0;max-width:100%;min-height:44px;padding:9px 8px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  .controls #previous,.controls #next{min-width:44px}
 }
 @media print{.presentation-viewport{position:static;height:auto;overflow:visible}}
 </style></head><body>
@@ -154,7 +157,7 @@ Skip ingestion</code></pre></div></div><div style="margin:22px 0"><svg class="di
 <nav class="controls" aria-label="Presentation controls">
   <div class="controls-group"><span class="hint" id="navigation-hint">Arrow keys to navigate</span></div>
   <div class="controls-group"><button id="previous" type="button" aria-label="Previous slide">←</button><span class="counter" id="counter" aria-live="polite">1 / 28</span><button id="next" type="button" aria-label="Next slide">→</button></div>
-  <div class="controls-group"><button id="show-notes" type="button" title="Speaker notes (N)">Notes <span class="hint">N</span></button><button id="show-overview" type="button" title="Slide overview (O)">Overview <span class="hint">O</span></button><button id="fullscreen" type="button" title="Fullscreen (F)">Fullscreen <span class="hint">F</span></button></div>
+  <div class="controls-group"><button id="show-notes" type="button" title="Speaker notes (N)">Notes <span class="hint">N</span></button><button id="show-overview" type="button" title="Slide overview (O)">Overview <span class="hint">O</span></button><button id="fullscreen" type="button" title="Fullscreen (F)">Full<wbr>screen <span class="hint">F</span></button></div>
 </nav>
 <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
 <aside id="notes-panel" class="panel notes" aria-label="Speaker notes"><button class="panel-close" type="button">Close / Esc</button><h2 id="notes-title"></h2><div id="notes-body"></div><div id="notes-sources"></div></aside>
@@ -279,7 +282,11 @@ window.addEventListener('keydown',event=>{
 });
 window.addEventListener('resize',fit);
 window.visualViewport?.addEventListener('resize',fit);
-if('ResizeObserver' in window) new ResizeObserver(fit).observe(document.getElementById('presentation-viewport'));
+if('ResizeObserver' in window){
+  const sizeObserver = new ResizeObserver(fit);
+  sizeObserver.observe(document.getElementById('presentation-viewport'));
+  sizeObserver.observe(document.querySelector('.controls'));
+}
 window.addEventListener('hashchange',fromHash);
 fit();fromHash();
 
