@@ -230,6 +230,62 @@ The [answering workflow](agent/answering/workflow.py) calls [context.py](agent/a
 
 **Output:** raw model text, exact context/messages, planner diagnostics, statistics and log location. Logs retain the same information. Retrieval time includes planning/search/selection; answering tokens and planner usage are recorded separately. The benchmark parses and scores after return. The final method uses **no reranker or answer-guided follow-up search**.
 
+#### Example CLI response
+
+The CLI presents the answer, numbered citations and statistics separately. Each citation identifies an original source and its exact passage range; the API and query log retain the raw JSON response.
+
+<details>
+<summary>View a live answer with three source citations and timings</summary>
+
+```text
+ask> Which company is at the center of an antitrust lawsuit, as reported by The Verge and TechCrunch, where it is accused of engaging in anticompetitive behavior within the app distribution and payment processing markets, and has also been portrayed as spending billions to maintain its default search engine status while allegedly harming news publishers' bottom lines through content and revenue siphoning?
+
+Answer
+------
+The company is Google: The Verge describes Epic’s antitrust claims concerning Android app distribution and
+in-app payment processing,[1] TechCrunch reports Google paid $26.3 billion in 2021 to be the default search
+engine across platforms,[2] and TechCrunch reports that a news publisher’s lawsuit accuses Google of siphoning
+publishers’ content, readers, and ad revenue.[3]
+
+Citations
+---------
+[1] Epic v. Google, explained
+    Author: Sean Hollister
+    Category: technology
+    Published at: 2023-11-05T11:00:00+00:00
+    Source: The Verge
+    URL: https://www.theverge.com/23944251/epic-google-antitrust-trial-explainer-monopoly
+    Passage: characters 4022–4785 (end exclusive)
+
+[2] 5 things we learned so far about the Google antitrust case
+    Author: Rebecca Bellan
+    Category: technology
+    Published at: 2023-10-31T02:30:32+00:00
+    Source: TechCrunch
+    URL: https://techcrunch.com/2023/10/30/5-things-we-learned-so-far-about-the-google-antitrust-case/
+    Passage: characters 642–1459 (end exclusive)
+
+[3] News publisher files class action antitrust suit against Google, citing AI’s harms to their bottom line
+    Author: Sarah Perez
+    Category: technology
+    Published at: 2023-12-15T17:56:02+00:00
+    Source: TechCrunch
+    URL:
+    https://techcrunch.com/2023/12/15/news-publisher-files-class-action-antitrust-suit-against-google-citing-ais-harms-to-their-bottom-line/
+    Passage: characters 0–847 (end exclusive)
+
+Statistics
+----------
+Model: gpt-6-luna-2026-09-22
+Answer tokens: 6749 input / 776 output
+Search: 9.81s | Answering: 10.62s | Total: 20.46s
+Record: /Users/shirikum/Projects/Sarvam/knowledge-agent/data/instances/20261205T132432138317Z-da669141/logs/20261207T050755242426Z-71c10ca8.json
+```
+
+Search includes question planning and retrieval. These timings describe this individual live query; aggregate benchmark results are in [EVAL.md](EVAL.md).
+
+</details>
+
 ### 5.4 Plug in another retrieval method
 
 A separate method folder exposes `prepare(instance_path)` and `retrieve(question, instance_path)`; `retrieve_with_details()` can additionally return diagnostics. Select those hooks and component preparation in `answering/workflow.py`. Preserve the passage contract, and ingestion, answering and scoring remain unchanged. Compatible indexes can be shared; earlier methods and saved results remain available for comparison.
