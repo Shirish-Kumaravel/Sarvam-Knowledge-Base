@@ -65,27 +65,6 @@ MODEL_REASONING_EFFORT=
 
 Replace the placeholders with a model your account can access and its key. Planning, answering and benchmark judging share this provider configuration. The planner sets its own 1,536-output-token cap. Changing the model can change the results.
 
-<details>
-<summary>Alternative: use the allocated model gateway</summary>
-
-Use these settings instead of the OpenAI route:
-
-```dotenv
-MODEL_PROVIDER=cisco
-MODEL_NAME=YOUR_DEPLOYMENT_NAME
-AZURE_CLIENT_ID=YOUR_CLIENT_ID
-AZURE_CLIENT_SECRET=YOUR_CLIENT_SECRET
-AZURE_OPENAI_API_APP_KEY=YOUR_APPLICATION_KEY
-AZURE_OPENAI_API_VERSION=2025-01-01-preview
-MODEL_MAX_OUTPUT_TOKENS=4096
-MODEL_TIMEOUT_SECONDS=120
-MODEL_REASONING_EFFORT=
-```
-
-Only the selected route's credentials are required. Authentication is handled by the provider adapter on this machine.
-
-</details>
-
 The `.env` file is ignored by Git and read on every call. Its values override shell variables, including blanks. For environment-only configuration, omit the file. [Provider API and configuration](llm_provider/README.md).
 
 Optional small **live** connectivity check:
