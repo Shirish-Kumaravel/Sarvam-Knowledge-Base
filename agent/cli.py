@@ -6,11 +6,15 @@ is independent. Entering /ask prepares or reuses search indexes before accepting
 questions, then answering retrieves passages and uses the shared LLM provider.
 """
 
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 import io
 from itertools import cycle
+import json
+import shutil
 import sys
-from threading import Event, Thread
+import textwrap
+from threading import Event, Lock, Thread
+from urllib.parse import unquote, urlparse
 
 from .api import KnowledgeAgent, create_instance, list_instances, open_instance
 from .answering.workflow import AnsweringError
@@ -56,45 +60,78 @@ def _show_ingest_help() -> None:
     print("When finished, enter /ask to prepare search and start asking questions.")
 
 
-def _prepare_for_ask(instance: KnowledgeAgent) -> None:
-    """Prepare on the calling thread while a terminal-only spinner shows progress.
+@contextmanager
+def _progress(label: str):
+    """Animate a changeable status while all actual work stays on the calling thread.
 
-    Local model preparation stays on the main thread. Only the display runs in
-    the background, and it always stops before the next prompt or error message.
-    Redirected output gets one readable line instead of carriage-return frames.
+    Only the display runs in the background. Piped output gets ordinary status
+    lines, and errors or Ctrl-C always stop the spinner before the next message.
     """
     output = sys.stdout
-    if not output.isatty():
-        print("Preparing...", flush=True)
-        instance.prepare_search()
-        return
-
+    terminal = output.isatty()
     stopped = Event()
-    label = " Preparing..."
+    lock = Lock()
+    current_label = ""
+    line_width = 0
+
+    def draw(frame: str) -> None:
+        """Replace the progress line, clearing any longer previous label."""
+        nonlocal line_width
+        text = f"{frame} {current_label}"
+        output.write("\r" + text.ljust(line_width))
+        output.flush()
+        line_width = max(line_width, len(text))
+
+    def update(new_label: str) -> None:
+        """Show a phase change immediately, without duplicating unchanged labels."""
+        nonlocal current_label
+        with lock:
+            if new_label == current_label:
+                return
+            current_label = new_label
+            if terminal:
+                draw("|")
+            else:
+                print(new_label, file=output, flush=True)
 
     def animate() -> None:
-        """Update the spinner until preparation finishes, fails or is interrupted."""
+        """Advance only the spinner; never move model or search work off-thread."""
         for frame in cycle("/-\\|"):
             if stopped.wait(0.1):
                 return
-            output.write(f"\r{frame}{label}")
-            output.flush()
+            with lock:
+                draw(frame)
 
-    # Show a frame immediately, even when an existing index is reused quickly.
-    output.write(f"|{label}")
-    output.flush()
-    spinner = Thread(target=animate, daemon=True)
-    spinner.start()
+    update(label)
+    spinner = Thread(target=animate, daemon=True) if terminal else None
+    if spinner is not None:
+        spinner.start()
     try:
-        # Index builders may print batch counts. Keep the interactive display
-        # on one line; API preparation records still retain the completed stats.
-        with redirect_stdout(io.StringIO()):
-            instance.prepare_search()
+        if terminal:
+            # Library progress bars use both streams. Keep them from breaking
+            # the one-line display; exceptions are still shown by the caller.
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                yield update
+        else:
+            yield update
     finally:
         stopped.set()
-        spinner.join()
-        output.write("\r" + " " * (1 + len(label)) + "\r")
-        output.flush()
+        if spinner is not None:
+            spinner.join()
+            output.write("\r" + " " * line_width + "\r")
+            output.flush()
+
+
+def _prepare_for_ask(instance: KnowledgeAgent) -> None:
+    """Prepare or reuse indexes while displaying the shared terminal spinner."""
+    with _progress("Preparing..."):
+        instance.prepare_search()
+
+
+def _ask_with_progress(instance: KnowledgeAgent, question: str) -> dict:
+    """Reflect the workflow's actual stages without changing its returned data."""
+    with _progress("Preparing...") as update:
+        return instance.ask(question, on_progress=lambda phase: update(phase.capitalize() + "..."))
 
 
 def _show_ask_help() -> None:
@@ -139,7 +176,7 @@ def _interact(instance: KnowledgeAgent) -> None:
             # The CLI does not construct prompts or choose providers. Answering
             # owns those stages, and questions never fall through to ingestion.
             try:
-                result = instance.ask(entered)
+                result = _ask_with_progress(instance, entered)
             except Exception as error:
                 _show_error(error)
                 continue
@@ -159,19 +196,85 @@ def _interact(instance: KnowledgeAgent) -> None:
               f"Documents: {result['document_count']}")
 
 
+def _show_text(text: str, *, indent: str = "") -> None:
+    """Wrap human-readable text to the terminal width, retaining paragraph breaks."""
+    width = max(30, min(shutil.get_terminal_size(fallback=(100, 24)).columns, 110))
+    for line in text.splitlines() or [""]:
+        print(textwrap.fill(line, width=width, initial_indent=indent, subsequent_indent=indent,
+                            break_long_words=False, break_on_hyphens=False) if line else "")
+
+
+def _show_citation(marker: str, metadata) -> None:
+    """Display source fields and a precise passage range; full hashes stay in the log."""
+    if not isinstance(metadata, dict) or not isinstance(metadata.get("source"), dict):
+        _show_text(f"{marker} {json.dumps(metadata, ensure_ascii=False)}")
+        return
+    source = metadata["source"]
+    # Plain text/Markdown files have a file URL rather than a title field.
+    title = source.get("title")
+    if not isinstance(title, str) or not title:
+        url = source.get("url")
+        try:
+            title = unquote(urlparse(url).path.rsplit("/", 1)[-1]) if isinstance(url, str) else "Source"
+        except ValueError:
+            # Source metadata is arbitrary JSON. A malformed address should
+            # remain visible below without crashing the presentation of a reply.
+            title = "Source"
+    _show_text(f"{marker} {title or 'Source'}")
+    for key, value in source.items():
+        if key == "title" or value is None:
+            continue
+        label = "URL" if key == "url" else key.replace("_", " ").capitalize()
+        displayed = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        _show_text(f"{label}: {displayed}", indent="    ")
+    location = metadata.get("location")
+    if isinstance(location, dict) and "start_char" in location and "end_char" in location:
+        _show_text(f"Passage: characters {location['start_char']}–{location['end_char']} (end exclusive)",
+                   indent="    ")
+    print()
+
+
 def _show_reply(result: dict) -> None:
-    """Display the public answer and statistics without depending on provider details."""
-    print(f"Assistant: {result['answer'] or '(No answer text returned.)'}")
+    """Format a copy for display; preserve the original API answer and saved JSON."""
+    raw = result["answer"] or ""
+    try:
+        parsed = json.loads(raw)
+    except (ValueError, TypeError, RecursionError):
+        parsed = None
+    structured = (isinstance(parsed, dict) and set(parsed) == {"answer", "citations"}
+                  and (parsed["answer"] is None or isinstance(parsed["answer"], str))
+                  and isinstance(parsed["citations"], dict))
+    if structured:
+        print("\nAnswer\n------")
+        _show_text(parsed["answer"] if parsed["answer"] is not None
+                   else "Insufficient evidence in the retrieved sources to answer this question.")
+        print("\nCitations\n---------")
+        if not parsed["citations"]:
+            print("None.\n")
+        for marker, metadata in parsed["citations"].items():
+            _show_citation(marker, metadata)
+    else:
+        # A partial or malformed answer must remain visible, not be repaired or
+        # mistaken for a successful structured response by the terminal view.
+        print(f"\nAssistant: {raw or '(No answer text returned.)'}")
     if result["status"] == "truncated":
         print("The reply reached the output-token limit and is incomplete.")
     stats = result["stats"]
     input_tokens = stats["input_tokens"] if stats["input_tokens"] is not None else "unknown"
     output_tokens = stats["output_tokens"] if stats["output_tokens"] is not None else "unknown"
-    print(f"Model: {stats['model'] or stats['requested_model']}; "
-          f"answer tokens: {input_tokens} input / {output_tokens} output; "
-          f"time: {stats['elapsed_seconds']:.2f}s")
+    print("Statistics\n----------")
+    print(f"Model: {stats['model'] or stats['requested_model']}")
+    print(f"Answer tokens: {input_tokens} input / {output_tokens} output")
+    times = []
+    if stats.get("retrieval_elapsed_seconds") is not None:
+        times.append(f"Search: {stats['retrieval_elapsed_seconds']:.2f}s")
+    if stats.get("model_elapsed_seconds") is not None:
+        times.append(f"Answering: {stats['model_elapsed_seconds']:.2f}s")
+    times.append(f"Total: {stats['elapsed_seconds']:.2f}s")
+    print(" | ".join(times))
     if result["response_log"]:
         print(f"Record: {result['response_log']}")
+    print()
 
 
 def _show_error(error: Exception) -> None:

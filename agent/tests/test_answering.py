@@ -10,6 +10,7 @@ no evidence; simulated retrieval isolates the context and timing contract.
 import json
 from pathlib import Path
 import tempfile
+from threading import current_thread
 import unittest
 from unittest.mock import patch
 
@@ -111,6 +112,49 @@ class AnsweringTests(unittest.TestCase):
         self.agent.close()
         with self.assertRaises(RuntimeError):
             self.agent.prepare_search()
+
+    def test_progress_reports_real_stages_and_preserves_the_raw_saved_response(self):
+        """Terminal progress follows work boundaries without moving work or changing JSON."""
+        phases = []
+        caller = current_thread()
+        raw = '{"answer": null, "citations": {}}'
+
+        def prepare(instance_path):
+            """Preparation must begin only after its progress notification."""
+            self.assertIs(current_thread(), caller)
+            self.assertEqual(phases, ["preparing"])
+            return {}
+
+        def retrieve(question, instance_path):
+            """Searching must be visible before retrieval, including its planner."""
+            self.assertIs(current_thread(), caller)
+            self.assertEqual(phases, ["preparing", "searching"])
+            return []
+
+        def complete(messages):
+            """Answering is announced after retrieval and before generation."""
+            self.assertIs(current_thread(), caller)
+            self.assertEqual(phases, ["preparing", "searching", "answering"])
+            return provider_reply(raw)
+
+        self.provider.side_effect = complete
+        with patch("agent.answering.workflow.prepare", side_effect=prepare), \
+                patch("agent.answering.workflow.retrieve", side_effect=retrieve):
+            result = self.agent.ask("What is supported?", on_progress=phases.append)
+        self.assertEqual(result["answer"], raw)
+        saved = json.loads(Path(result["response_log"]).read_text())
+        self.assertEqual(saved["answer"], raw)
+        self.assertEqual(saved["context"], result["context"])
+        self.assertNotIn("on_progress", saved)
+
+    def test_failed_retrieval_never_announces_answering(self):
+        """A search error must not claim that the answering model has started."""
+        phases = []
+        with patch("agent.answering.workflow.retrieve", side_effect=ValueError("Search failed")):
+            with self.assertRaisesRegex(ValueError, "Search failed"):
+                self.agent.ask("A question", on_progress=phases.append)
+        self.assertEqual(phases, ["preparing", "searching"])
+        self.provider.assert_not_called()
 
     def test_next_question_excludes_previous_query_and_preserves_its_record(self):
         """An existing query log is retained without becoming the next request's context."""

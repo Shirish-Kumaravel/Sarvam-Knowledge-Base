@@ -5,7 +5,7 @@ to the appropriate activity and saves its records. It contains no SQL, provider
 configuration, search implementation, or prompt construction.
 """
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -95,12 +95,19 @@ class KnowledgeAgent:
         append_event(self.path, "prepare_search", **result)
         return result
 
-    def ask(self, question: str) -> dict:
-        """Retrieve and answer one independent question using this instance."""
+    def ask(self, question: str, *, on_progress: Callable[[str], None] | None = None) -> dict:
+        """Answer independently; optionally report preparation, search and answer phases.
+
+        The callback is for a caller's progress display. It is never included
+        in model inputs, the returned response or the saved query record.
+        """
         self._ensure_open()
         query_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + "-" + uuid4().hex[:8]
         try:
-            result = answer_question(question, self.path)
+            if on_progress is None:
+                result = answer_question(question, self.path)
+            else:
+                result = answer_question(question, self.path, on_progress=on_progress)
         except Exception as error:
             # Keep the question and safe failure details for inspection, never
             # raw provider errors. Logs are not used as future question context.

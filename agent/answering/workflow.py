@@ -5,6 +5,7 @@ It returns the exact prepared messages so the common recorder can save them.
 Each question is independent; previous query records are not context inputs.
 """
 
+from collections.abc import Callable
 import time
 from pathlib import Path
 
@@ -54,15 +55,20 @@ class AnsweringError(RuntimeError):
         super().__init__(f"{stage}: {code}{suffix}")
 
 
-def answer_question(question: str, instance_path: Path) -> dict:
-    """Retrieve passages for the selected instance and answer one independent question."""
+def answer_question(question: str, instance_path: Path, *,
+                    on_progress: Callable[[str], None] | None = None) -> dict:
+    """Answer one question, optionally notifying a caller before each work phase."""
     if not isinstance(question, str) or not question.strip():
         raise ValueError("The message must be a non-empty string")
     started = time.perf_counter()
     # Direct CLI/API questions also work after first ingestion or adding data.
     # Benchmarks prepare explicitly before their questions; this then reuses
     # those artifacts. Construction/model loading is not retrieval latency.
+    if on_progress is not None:
+        on_progress("preparing")
     prepare(instance_path)
+    if on_progress is not None:
+        on_progress("searching")
     retrieval_started = time.perf_counter()
     # This includes the planner and every local branch search. Stop before
     # context construction or the answering call. Keep the old list hook usable
@@ -84,6 +90,8 @@ def answer_question(question: str, instance_path: Path) -> dict:
     # and source ingestion continue to work without model credentials or SDKs.
     from llm_provider import LLMError, call_llm
 
+    if on_progress is not None:
+        on_progress("answering")
     try:
         reply = call_llm(messages)
     except LLMError as error:

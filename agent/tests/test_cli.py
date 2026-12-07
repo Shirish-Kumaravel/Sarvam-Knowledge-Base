@@ -8,15 +8,17 @@ simulated; source storage and instance lifecycle use temporary real files.
 import io
 import json
 import sqlite3
+import sys
 import tempfile
 import unittest
-from contextlib import closing, redirect_stdout
+from contextlib import closing, redirect_stderr, redirect_stdout
+from copy import deepcopy
 from pathlib import Path
 from threading import Event, current_thread, enumerate as active_threads
 from unittest.mock import Mock, patch
 
 from agent import create_instance, list_instances, open_instance
-from agent.cli import _prepare_for_ask, main
+from agent.cli import _ask_with_progress, _prepare_for_ask, _show_reply, main
 from llm_provider import LLMResponse
 
 
@@ -211,6 +213,215 @@ class CliTests(unittest.TestCase):
                 self.assertTrue(all(not thread.is_alive() for thread in spinner_threads))
                 self.assertNotIn("Internal preparation progress", output.getvalue())
                 self.assertTrue(output.getvalue().endswith("\r" + " " * len("| Preparing...") + "\r"))
+
+    def _reply_record(self, answer, *, status="completed"):
+        """Build a small public reply with realistic display statistics and a log path."""
+        return {
+            "answer": answer, "status": status,
+            "stats": {"model": "test-snapshot", "requested_model": "test-model",
+                      "input_tokens": 120, "output_tokens": 30,
+                      "retrieval_elapsed_seconds": 0.25, "model_elapsed_seconds": 0.5,
+                      "elapsed_seconds": 1.0},
+            "response_log": str(self.root / "query.json"),
+        }
+
+    def test_structured_reply_shows_answer_and_located_sources_without_changing_records(self):
+        """Readable output retains markers, arbitrary source fields and precise passage ranges."""
+        payload = {
+            "answer": "Chennai meets the conditions.[1][2]\nIts safety sign-off is pending.[2]",
+            "citations": {
+                "[1]": {
+                    "source": {"title": "Pilot decision", "source": "Demo News",
+                               "published_at": "2026-12-07", "url": "https://example.test/policy",
+                               "author": None, "labels": ["pilot", "approval"]},
+                    "location": {"document_sha256": "a" * 64, "start_char": 12, "end_char": 58},
+                },
+                "[2]": {
+                    "source": {"url": (self.root / "site report.md").as_uri()},
+                    "location": {"document_sha256": "b" * 64, "start_char": 0, "end_char": 42},
+                },
+            },
+        }
+        result = self._reply_record(json.dumps(payload))
+        original = deepcopy(result)
+        log = Path(result["response_log"])
+        log.write_text(json.dumps(result), encoding="utf-8")
+        original_log = log.read_bytes()
+        output = io.StringIO()
+        with redirect_stdout(output):
+            _show_reply(result)
+        text = output.getvalue()
+        self.assertLess(text.index("Answer\n"), text.index("Citations\n"))
+        self.assertLess(text.index("Citations\n"), text.index("Statistics\n"))
+        self.assertIn(payload["answer"], text)
+        self.assertIn("[1] Pilot decision", text)
+        self.assertIn("[2] site report.md", text)
+        self.assertIn("Source: Demo News", text)
+        self.assertIn("Published at: 2026-12-07", text)
+        self.assertIn("URL: https://example.test/policy", text)
+        self.assertIn('Labels: ["pilot", "approval"]', text)
+        self.assertIn("Passage: characters 12–58 (end exclusive)", text)
+        self.assertIn("Passage: characters 0–42 (end exclusive)", text)
+        self.assertIn("Search: 0.25s | Answering: 0.50s | Total: 1.00s", text)
+        self.assertIn(f"Record: {log}", text)
+        self.assertNotIn(result["answer"], text)
+        self.assertEqual(result, original)
+        self.assertEqual(log.read_bytes(), original_log)
+
+    def test_structured_abstention_explains_missing_evidence_without_raw_json(self):
+        """A null answer remains an abstention, with an explicit empty citation list."""
+        result = self._reply_record(json.dumps({"answer": None, "citations": {}}))
+        output = io.StringIO()
+        with redirect_stdout(output):
+            _show_reply(result)
+        text = output.getvalue()
+        self.assertIn("Insufficient evidence in the retrieved sources", text)
+        self.assertIn("Citations\n---------\nNone.", text)
+        self.assertNotIn('"answer": null', text)
+        self.assertEqual(json.loads(result["answer"]), {"answer": None, "citations": {}})
+
+    def test_citation_with_malformed_url_remains_readable_and_preserves_metadata(self):
+        """A source's URL string need not be parseable to display its answer and citation."""
+        payload = {
+            "answer": "The site is ready.[1]",
+            "citations": {"[1]": {
+                "source": {"url": "http://[", "reviewed_by": "Operations"},
+                "location": {"document_sha256": "a" * 64, "start_char": 0, "end_char": 18},
+            }},
+        }
+        result = self._reply_record(json.dumps(payload))
+        original = deepcopy(result)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            _show_reply(result)
+        text = output.getvalue()
+        self.assertIn("The site is ready.[1]", text)
+        self.assertIn("Citations\n", text)
+        self.assertIn("URL: http://[", text)
+        self.assertIn("Reviewed by: Operations", text)
+        self.assertIn("Passage: characters 0–18", text)
+        self.assertIn("Statistics\n", text)
+        self.assertEqual(result, original)
+
+    def test_excessively_nested_json_uses_raw_fallback_without_losing_response(self):
+        """Decoder recursion limits must not prevent users seeing the original model output."""
+        depth = sys.getrecursionlimit() + 100
+        raw = ('{"answer":"A reply","citations":{"[1]":' + "[" * depth
+               + "0" + "]" * depth + "}}")
+        result = self._reply_record(raw)
+        output = io.StringIO()
+        # Decoder nesting ceilings vary across Python releases. Simulate that
+        # resource-limit failure rather than depending on one specific ceiling.
+        with redirect_stdout(output), patch("agent.cli.json.loads", side_effect=RecursionError):
+            _show_reply(result)
+        text = output.getvalue()
+        self.assertIn(f"Assistant: {raw}", text)
+        self.assertNotIn("\nAnswer\n", text)
+        self.assertIn("Statistics\n", text)
+        self.assertEqual(result["answer"], raw)
+
+    def test_malformed_or_truncated_reply_stays_visible_without_being_repaired(self):
+        """Formatting must not turn incomplete JSON or an invalid shape into a valid answer."""
+        for raw, status in (("{\"answer\":\"An unfinished answer", "truncated"),
+                            ("not JSON", "completed"),
+                            ('{"answer": 7, "citations": {}}', "completed")):
+            with self.subTest(raw=raw, status=status):
+                result = self._reply_record(raw, status=status)
+                output = io.StringIO()
+                with redirect_stdout(output):
+                    _show_reply(result)
+                text = output.getvalue()
+                self.assertIn(f"Assistant: {raw}", text)
+                self.assertNotIn("\nAnswer\n", text)
+                self.assertEqual("The reply reached the output-token limit" in text,
+                                 status == "truncated")
+                self.assertEqual(result["answer"], raw)
+
+    def test_question_spinner_tracks_phases_and_cleans_up_after_failures_and_interrupts(self):
+        """The display animates while asking stays on this thread, including failure paths."""
+        class TerminalOutput(io.StringIO):
+            """Observe an actual background spinner frame without relying on a sleep."""
+
+            def __init__(self):
+                """Remember the caller so only a frame from the spinner satisfies the event."""
+                super().__init__()
+                self.caller = current_thread()
+                self.background_frame = Event()
+
+            def isatty(self):
+                """Exercise terminal animation rather than the piped-output path."""
+                return True
+
+            def write(self, text):
+                """Signal after the background thread visibly draws a searching frame."""
+                count = super().write(text)
+                if current_thread() is not self.caller and "Searching..." in text:
+                    self.background_frame.set()
+                return count
+
+        cases = ((None, "answering"), (RuntimeError("Search failed"), "searching"),
+                 (RuntimeError("Answer failed"), "answering"),
+                 (KeyboardInterrupt(), "searching"), (KeyboardInterrupt(), "answering"))
+        for failure, failed_phase in cases:
+            with self.subTest(failure=type(failure).__name__, phase=failed_phase):
+                output, errors = TerminalOutput(), io.StringIO()
+                caller = current_thread()
+                existing_threads = set(active_threads())
+                spinner_threads = []
+                result = self._reply_record("Unmodified raw reply")
+
+                def ask(question, *, on_progress):
+                    """Simulate phase boundaries and errors without moving work to the spinner."""
+                    self.assertIs(current_thread(), caller)
+                    self.assertEqual(question, "Which site qualifies?")
+                    self.assertIn("| Preparing...", output.getvalue())
+                    on_progress("preparing")
+                    on_progress("searching")
+                    spinner_threads.extend(set(active_threads()) - existing_threads)
+                    self.assertTrue(output.background_frame.wait(timeout=2))
+                    print("Internal search progress")
+                    print("Internal model progress", file=sys.stderr)
+                    if failure is not None and failed_phase == "searching":
+                        raise failure
+                    on_progress("answering")
+                    self.assertIn("| Answering...", output.getvalue())
+                    if failure is not None:
+                        raise failure
+                    return result
+
+                instance = Mock(ask=Mock(side_effect=ask))
+                with redirect_stdout(output), redirect_stderr(errors):
+                    if failure is None:
+                        self.assertIs(_ask_with_progress(instance, "Which site qualifies?"), result)
+                    else:
+                        with self.assertRaises(type(failure)):
+                            _ask_with_progress(instance, "Which site qualifies?")
+                instance.ask.assert_called_once()
+                self.assertTrue(spinner_threads)
+                self.assertTrue(all(not thread.is_alive() for thread in spinner_threads))
+                text = output.getvalue()
+                self.assertLess(text.index("Preparing..."), text.index("Searching..."))
+                if failed_phase == "answering":
+                    self.assertLess(text.index("Searching..."), text.index("Answering..."))
+                self.assertNotIn("Internal search progress", text)
+                self.assertNotIn("Internal model progress", errors.getvalue())
+                self.assertTrue(text.endswith("\r" + " " * len("| Preparing...") + "\r"))
+
+    def test_piped_question_progress_prints_each_phase_once_without_animation(self):
+        """Redirected sessions stay readable and do not create a spinner thread."""
+        result = self._reply_record("Raw reply")
+
+        def ask(question, *, on_progress):
+            """Repeated phase notifications should not repeat the non-terminal status line."""
+            for phase in ("preparing", "searching", "searching", "answering"):
+                on_progress(phase)
+            return result
+
+        instance, output = Mock(ask=Mock(side_effect=ask)), io.StringIO()
+        with redirect_stdout(output), patch("agent.cli.Thread") as spinner:
+            self.assertIs(_ask_with_progress(instance, "Question"), result)
+        self.assertEqual(output.getvalue(), "Preparing...\nSearching...\nAnswering...\n")
+        spinner.assert_not_called()
 
     def test_eof_and_keyboard_interrupt_exit_cleanly_with_saved_instance(self):
         """Leaving the ingestion prompt must preserve the instance just created."""
